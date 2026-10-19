@@ -1,0 +1,26 @@
+# Lista blanca: se ignora todo y solo se sube lo relevante del proyecto.
+/*
+!/.gitignore
+!/README.md
+
+# Codigo
+!/codigo/
+codigo/crp
+codigo/*.o
+
+# Informe (sin los PDFs de los papers)
+!/informe/
+/informe/*
+!/informe/main.tex
+!/informe/Referencias.bib
+!/informe/Makefile
+!/informe/main.pdf
+
+# Notas de trabajo con Claude (explicito, por si se cambia la lista blanca)
+claude_notas/
+CLAUDE.md
+.claude/
+
+# Basura del sistema
+.DS_Store
+~$*

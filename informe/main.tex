@@ -1,0 +1,294 @@
+\documentclass[letter, 10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{parskip}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=4pt}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage[top=3cm,bottom=3cm,left=3.5cm,right=3.5cm,footskip=1.5cm,headheight=1.5cm,headsep=.5cm,textheight=3cm]{geometry}
+
+
+
+\begin{document}
+\title{Inteligencia Artificial \\ \begin{Large}Estado del Arte: Container Relocation Problem (CRP)\end{Large}}
+\author{Gabriel Lira \\ Rol: 202373054-8}
+\date{\today}
+\maketitle
+
+
+%--------------------No borrar esta secci\'on--------------------------------%
+\section*{Evaluaci\'on}
+
+\begin{tabular}{ll}
+Resumen (5\%): & \underline{\hspace{2cm}} \\
+Introducci\'on (5\%):  & \underline{\hspace{2cm}} \\
+Definici\'on del Problema (10\%):  & \underline{\hspace{2cm}} \\
+Estado del Arte (40\%):  & \underline{\hspace{2cm}} \\
+Modelo Matem\'atico (20\%): &  \underline{\hspace{2cm}}\\
+Conclusiones (15\%): &  \underline{\hspace{2cm}}\\
+Bibliograf\'ia (5\%): & \underline{\hspace{2cm}}\\
+ &  \\
+\textbf{Nota Final (100\%)}:   & \underline{\hspace{2cm}}
+\end{tabular}
+%---------------------------------------------------------------------------%
+\vspace{2cm}
+
+
+\begin{abstract}
+El \emph{Container Relocation Problem} (CRP) consiste en retirar contenedores apilados en una bah\'ia en un orden dado, haciendo la menor cantidad posible de movimientos extra para despejar los que quedan bloqueados. Es un problema importante para la eficiencia de los puertos y se ha demostrado que es NP-duro. En este documento se define el problema y sus variantes, se revisa el estado del arte, desde m\'etodos exactos hasta heur\'isticas y metaheur\'isticas y se presenta el modelo matem\'atico BRP-II. Se concluye que los m\'etodos exactos solo sirven para bah\'ias peque\~nas, mientras que \emph{beam search} y los algoritmos gen\'eticos logran los mejores resultados en instancias de tama\~no real, adem\'as se plantea como trabajo futuro aplicar \emph{hill climbing} al problema.
+\end{abstract}
+
+\section{Introducci\'on}
+En las terminales portuarias, los contenedores se almacenan apilados en bah\'ias a la espera de ser embarcados. Como solo es posible acceder al contenedor ubicado en lo m\'as alto de cada pila, retirarlos en cierto orden obliga muchas veces a mover otros contenedores que bloquean al contenedor objetivo. Este problema se conoce como \emph{Container Relocation Problem} (CRP) y consiste en encontrar la secuencia de movimientos que permita retirar todos los contenedores en el orden establecido realizando la menor cantidad posible de relocalizaciones.
+
+La relevancia del problema est\'a en que cada relocalizaci\'on es un movimiento improductivo de la gr\'ua, que toma entre 1 y 2 minutos~\cite{Kim2006} y que domina el costo total de la operaci\'on de retiro~\cite{Zhu2012}. Por esto, reducir el n\'umero de relocalizaciones permite disminuir el tiempo que los buques permanecen en el puerto y aumentar la eficiencia de la terminal.
+
+El prop\'osito de este trabajo es estudiar el estado del arte del CRP, documentando las principales t\'ecnicas que se han utilizado para resolverlo, sus representaciones, resultados y limitaciones, y presentar un modelo matem\'atico del problema. Este estudio servir\'a como base para implementar y evaluar un algoritmo de resoluci\'on.
+
+El documento se organiza de la siguiente forma. En la Secci\'on~\ref{sec:definicion} se define el problema, sus restricciones, su dificultad y sus variantes. En la Secci\'on~\ref{sec:estado} se revisa el estado del arte, el origen del problema, los m\'etodos exactos, heur\'isticos y metaheur\'isticos, las representaciones utilizadas, los resultados obtenidos y las tendencias actuales. En la Secci\'on~\ref{sec:modelo} se presenta el modelo matem\'atico y en la Secci\'on~\ref{sec:conclusiones} se exponen las conclusiones del estudio.
+
+\section{Definici\'on del Problema}\label{sec:definicion}
+En puertos y bodegas, los contenedores se apilan en una \emph{bah\'ia}, la cual est\'a formada por $W$ pilas (\emph{stacks}) de altura m\'axima $H$ (\emph{tiers}). Cada posici\'on dentro de la bah\'ia se denomina \emph{slot} y en la literatura se suele identificar mediante el par (\emph{stack}, \emph{tier}). En el problema, cada uno de los $N$ contenedores tiene asignada una prioridad entre $1$ y $N$, y deben retirarse estrictamente en ese orden. Un contenedor solo puede retirarse si se encuentra en el tope de su \emph{stack}, de lo contrario, es necesario relocalizar hacia otros \emph{stacks} los contenedores que tiene encima (ver Figura~\ref{fig:bahia}). La optimizaci\'on de este proceso tiene como objetivo reducir costos y tiempos de operaci\'on, y puede aplicarse tanto a contenedores como a pallets, cajas, entre otros~\cite{Caserta2012}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.6, every node/.style={font=\small}]
+% Panel (a): configuracion inicial
+\draw[dashed, gray] (0,0) rectangle (3,3);
+\fill[gray!35] (2,0) rectangle (3,1);
+\foreach \x/\y/\n in {0/0/2, 1/0/4, 1/1/6, 2/0/1, 2/1/3, 2/2/5}
+  \draw (\x,\y) rectangle ++(1,1) node[midway] {\n};
+\draw[thick] (-0.3,0) -- (3.3,0);
+\draw[->, thick] (2.5,3) .. controls (2.5,4.2) and (0.5,4.2) .. (0.5,1.1) node[pos=0.5, above] {\scriptsize 1};
+\draw[->, thick] (3,1.5) .. controls (4,1.5) and (4,4.8) .. (1.5,3.1) node[pos=0.55, above] {\scriptsize 2};
+\foreach \x in {1,2,3} \node at (\x-0.5,-0.45) {$s_{\x}$};
+\node at (1.5,-1.3) {(a)};
+% Panel (b): tras relocalizar 5 y 3 y retirar 1
+\begin{scope}[xshift=4.2cm]
+\draw[dashed, gray] (0,0) rectangle (3,3);
+\foreach \x/\y/\n in {0/0/2, 0/1/5, 1/0/4, 1/1/6, 1/2/3}
+  \draw (\x,\y) rectangle ++(1,1) node[midway] {\n};
+\draw[thick] (-0.3,0) -- (3.3,0);
+\foreach \x in {1,2,3} \node at (\x-0.5,-0.45) {$s_{\x}$};
+\node at (1.5,-1.3) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{Ejemplo de bah\'ia con $W=3$, $H=3$ y $N=6$. (a) Para retirar el contenedor objetivo 1 (sombreado) se deben relocalizar primero el 5 y luego el 3. (b) Configuraci\'on tras ambas relocalizaciones y el retiro del contenedor 1. Elaboraci\'on propia.}
+\label{fig:bahia}
+\end{figure}
+
+En cuanto a las restricciones del problema~\cite{Caserta2012}:
+\begin{itemize}
+\item Cada contenedor se encuentra en la bah\'ia o bien ya fue retirado de ella.
+\item Cada \emph{slot} puede ser ocupado por a lo m\'as un contenedor.
+\item No puede existir un \emph{tier} vac\'io entre dos contenedores, es decir, los contenedores no pueden quedar ``flotando''.
+\item No se puede reubicar un contenedor en su mismo \emph{stack}, ya que quedar\'ia en la misma posici\'on.
+\item El acceso es de tipo LIFO (\emph{Last In, First Out}): solo el contenedor ubicado en el tope de un \emph{stack} puede ser movido o retirado, por lo que los contenedores que bloquean al objetivo se relocalizan desde el de m\'as arriba hacia abajo.
+\item Ning\'un \emph{stack} puede superar la altura m\'axima $H$ y no es posible habilitar \emph{stacks} adicionales a los $W$ existentes.
+\item Los contenedores deben retirarse estrictamente en el orden $1, 2, \ldots, N$.
+\item En la variante restringida, que es la estudiada en este trabajo, solo se permite relocalizar los contenedores que se encuentran sobre el contenedor objetivo~\cite{Caserta2012, Kim2006}.
+\end{itemize}
+
+El objetivo del problema es minimizar el n\'umero de relocalizaciones necesarias para retirar todos los contenedores de la bah\'ia en el orden establecido.
+
+Aunque el enunciado es relativamente simple, el problema es computacionalmente dif\'icil. Caserta et al.~\cite{Caserta2012} demostraron que es NP-duro, tanto en su versi\'on general como en la versi\'on restringida. En el peor caso una soluci\'on \'optima puede requerir hasta $N(N-1)/2$ relocalizaciones. Para que el problema tenga soluci\'on, la bah\'ia debe contar con espacio libre suficiente de al menos $H-1$ \emph{slots} vac\'ios (esto ya que, si el contenedor objetivo est\'a en el fondo de un \emph{stack}, en el peor caso tiene $H-1$ contenedores encima que deben ser relocalizados), para que siempre sea posible despejar cualquier contenedor. La restricci\'on de la variante restringida reduce considerablemente el espacio de b\'usqueda, pero puede excluir la soluci\'on \'optima del problema.
+
+Existen diversas variantes del problema, esto seg\'un si se impone o no la restricci\'on de solo relocalizar los contenedores que est\'an sobre el objetivo, se tiene la versi\'on restringida o la no restringida, y seg\'un si llegan o no nuevos contenedores durante el proceso, se tiene la versi\'on din\'amica o la est\'atica. Tambi\'en se tiene la versi\'on \emph{pre-marshalling} donde la bah\'ia se reordena antes de comenzar a retirar. Adem\'as est\'a la variante donde se debe decidir d\'onde ubicar los contenedores entrantes para minimizar futuras relocalizaciones. Por \'ultimo, algunos trabajos incluyen el objetivo de considerar el tiempo de operaci\'on de la gr\'ua o generalizan a 3 dimensiones y m\'ultiples bah\'ias~\cite{Caserta2012, Gulic2022}. El presente trabajo aborda la versi\'on bidimensional, est\'atica y restringida del problema.
+
+\section{Estado del Arte}\label{sec:estado}
+
+\subsection{Contexto y origen del problema}
+En el contexto mundial, m\'as del 90\% del comercio se transporta por mar, y los buques cargan grandes cantidades de contenedores que, antes de ser embarcados, se almacenan apilados en las bah\'ias de las terminales portuarias~\cite{Gulic2022}. Al ser una infraestructura tan cr\'itica para el comercio mundial, cualquier optimizaci\'on puede ser muy influyente, generando grandes ahorros e incluso mejoras ambientales. Por esto resulta de inter\'es abordar este problema. La medida est\'andar de eficiencia de un puerto es el tiempo que un buque debe permanecer atracado, y este est\'a directamente ligado a la forma en que se manipulan los contenedores~\cite{Jovanovic2019}.
+
+El tema se aborda desde 1988, cuando se menciona por primera vez mediante una simulaci\'on que estudiaba c\'omo el n\'umero de \emph{stacks} y \emph{tiers} afecta las operaciones~\cite{Gulic2022}. En los a\~nos 90 comienzan a aparecer f\'ormulas e \'indices para estimar cu\'antas relocalizaciones se producir\'an~\cite{Kim2006}. En 2006 se aborda directamente d\'onde relocalizar los contenedores que se retiran, sin mover ninguno de forma anticipada~\cite{Kim2006}, y en 2012 se formaliza el problema mediante modelos matem\'aticos y se demuestra que es NP-duro~\cite{Caserta2012}. Desde entonces ha habido mucha investigaci\'on, y el problema ha sido objeto de diversas adaptaciones y variantes, como otros objetivos, una versi\'on tridimensional o la incorporaci\'on de incertidumbre~\cite{Jovanovic2019}.
+
+\subsection{M\'etodos exactos}
+Para resolver el problema se han usado varios m\'etodos exactos. Uno de ellos es \emph{Branch \textup{\&} Bound}, el cual explora el \'arbol de decisiones podando ramas con una cota inferior (definida por las relocalizaciones ya hechas m\'as las de los contenedores que est\'an sobre uno que saldr\'a antes). Este m\'etodo resuelve bah\'ias de hasta $5\times5$ en unos 4 minutos, pero con bah\'ias grandes escala mal~\cite{Kim2006, Zhu2012}.
+
+En programaci\'on entera se observan dos modelos: BRP-I, sin restricciones extra, que no pasa de bah\'ias de $3\times3$, y BRP-II, la versi\'on restringida, que adem\'as es la tratada en este informe y resuelve bah\'ias de $4\times6$, pero ninguna instancia de $4\times7$ o mayor en un d\'ia de c\'omputo~\cite{Caserta2012}. Luego, Zehendner et al. corrigen errores del BRP-II y lo mejoran eliminando variables y fijando otras, llegando a resolver instancias de hasta 28 contenedores en segundos, aunque las grandes fallan por falta de memoria~\cite{Zehendner2015}.
+
+Otro m\'etodo es IDA*, un algoritmo de b\'usqueda (variante de A*) que resuelve bah\'ias de hasta $7\times7$ quedando cerca del \'optimo (a una o dos relocalizaciones), por lo que sus autores consideran la versi\'on restringida como ``bien resuelta'' en tama\~nos reales~\cite{Zhu2012}. En una visi\'on general, Jovanovic et al. agrupan los m\'etodos exactos en programaci\'on entera, \emph{Branch \textup{\&} Bound} y A*, y se\~nalan que, por ser el problema NP-duro, todos tienen un l\'imite de tama\~no~\cite{Jovanovic2019}.
+
+\subsection{Heur\'isticas}
+Como los m\'etodos exactos no escalan bien en bah\'ias de tama\~no real, se han propuesto heur\'isticas que entregan buenas soluciones en muy poco tiempo, aunque sin garantizar el \'optimo. La regla ENAR propone estimar, mediante probabilidades, cu\'antas relocalizaciones adicionales futuras provocar\'ia dejar un contenedor en cada \emph{stack}, eligiendo el que menos provoque. Esta regla queda en promedio un 7,3\% peor que el \'optimo, pero responde en menos de 2 segundos~\cite{Kim2006}.
+
+Luego, se propone la heur\'istica \emph{min-max}, que lleva el contenedor a un \emph{stack} donde no bloquee a ninguno que deba salir antes que \'el y, si no existe ese \emph{stack}, lo lleva al que resulte menos perjudicial. Con esta regla queda en promedio a un 1,91\% del \'optimo, frente al 13,5\% de la regla ENAR, y resuelve bah\'ias de $100\times100$ en menos de 2 segundos~\cite{Caserta2012}.
+
+Estas heur\'isticas \emph{greedy} deciden mirando solo el contenedor que se mueve, por lo que se han mejorado con mecanismos de anticipaci\'on (\emph{look-ahead})~\cite{Jovanovic2019}. Un ejemplo es la heur\'istica \emph{chain}, que al decidir d\'onde mover un contenedor considera tambi\'en el siguiente que se mover\'a, mejorando la \emph{min-max} en aproximadamente un 5\% en promedio y en m\'as de un 8\% en bah\'ias grandes, casi sin tiempo de c\'alculo adicional~\cite{Jovanovic2014}.
+
+\subsection{Metaheur\'isticas}
+Para obtener soluciones mejores que las de una heur\'istica, pero evitando el costo de recorrer todo el espacio de b\'usqueda, se han aplicado distintas metaheur\'isticas al problema. Se listar\'an a continuaci\'on:
+\begin{itemize}
+\item \textbf{\emph{Beam search}:} construye la soluci\'on paso a paso, como un \'arbol donde cada nivel es una decisi\'on. En vez de explorar todas las ramas, en cada nivel conserva solo las $k$ soluciones parciales que sean m\'as prometedoras y descarta todas las dem\'as. Mientras m\'as grande es este n\'umero $k$, mejor ser\'a la soluci\'on, pero m\'as lenta ser\'a la b\'usqueda~\cite{Zhang2020}.
+\item \textbf{\emph{Corridor method}:} se basa en una formulaci\'on de programaci\'on din\'amica, que resolver\'ia el problema de forma exacta revisando todas las configuraciones posibles de la bah\'ia, pero como son demasiadas, en cada paso solo considera un subconjunto de opciones cercanas a la soluci\'on actual. Esto acorta mucho la b\'usqueda, pero pierde la garant\'ia del \'optimo que ten\'ia el m\'etodo exacto~\cite{Caserta2012}.
+\item \textbf{Algoritmo gen\'etico:} mantiene una poblaci\'on de soluciones (llamadas cromosomas en la literatura) que evoluciona por generaciones, las mejores se seleccionan, se combinan entre s\'i (cruce) y se alteran al azar (mutaci\'on). Guli\'c et al. representan cada soluci\'on como la secuencia de \emph{stacks} a los que se mueve cada contenedor bloqueante (es decir cada uno de los que est\'an sobre el contenedor que debe retirarse). Obtienen el \'optimo en bah\'ias peque\~nas y el mejor o segundo mejor resultado en todas las instancias del conjunto de prueba m\'as exigente de la literatura, compuesto por bah\'ias completamente llenas~\cite{Gulic2022}.
+\item \textbf{Colonia de hormigas (ACO):} varias ``hormigas'' construyen soluciones paso a paso y dejan ``feromona'' en las buenas decisiones, lo que hace m\'as probable que las siguientes hormigas las repitan. Jovanovic et al. la aplican a las versiones restringida y no restringida y superan a los m\'etodos existentes en calidad y tiempo~\cite{Jovanovic2019}.
+\item \textbf{\emph{Simulated annealing}:} parte de una soluci\'on y la modifica poco a poco. A veces acepta cambios que la empeoran para no quedar atrapada en un \'optimo local. Ha sido aplicado al CRP restringido~\cite{Gulic2022}.
+\end{itemize}
+
+\subsection{Representaciones}
+La forma de representar una soluci\'on o un estado est\'a directamente relacionada con la eficiencia de cada m\'etodo. Se observan las siguientes representaciones:
+\begin{itemize}
+\item \textbf{Matriz de la bah\'ia:} cada posici\'on (\emph{stack}, \emph{tier}) contiene el n\'umero de prioridad del contenedor que la ocupa, o cero si est\'a vac\'ia. Es la representaci\'on m\'as intuitiva y la usan las heur\'isticas y metaheur\'isticas para simular los movimientos y evaluar soluciones~\cite{Gulic2022}.
+\item \textbf{Lista de \emph{stacks}:} el estado de la bah\'ia se describe como un conjunto de tuplas, una por \emph{stack}, con las prioridades de sus contenedores de abajo hacia arriba, por ejemplo, $[6, 1, 4, 0]$ y es la que usa el \emph{Branch \textup{\&} Bound}~\cite{Kim2006}.
+\item \textbf{Variables binarias de configuraci\'on y movimiento:} usada en los modelos de programaci\'on entera, donde una variable indica si un contenedor est\'a en cierta posici\'on en cierto per\'iodo y otras indican sus movimientos. Representa el problema de forma completa, pero genera una cantidad muy grande de variables~\cite{Caserta2012, Zehendner2015}.
+\item \textbf{Matriz binaria de relaciones:} una matriz de $(N+W)\times(N+W)$ que indica qu\'e contenedor est\'a sobre cu\'al, lo que permite obtener r\'apidamente si un contenedor est\'a bloqueando a otro~\cite{Caserta2012}.
+\item \textbf{Secuencia de decisiones:} usada en metaheur\'isticas, donde la soluci\'on es la lista de \emph{stacks} destino de cada relocalizaci\'on~\cite{Gulic2022}.
+\end{itemize}
+Las representaciones m\'as efectivas para instancias grandes son las m\'as compactas como la matriz de la bah\'ia o la secuencia de decisiones, ya que permiten evaluar soluciones r\'apidamente sin tener que manejar montones de variables. Por otro lado, la representaci\'on binaria solo resulta pr\'actica para resolver instancias peque\~nas de forma exacta~\cite{Zehendner2015, Gulic2022}.
+
+\subsection{Resultados}
+Para comparar los m\'etodos de forma justa estos deben someterse a las mismas circunstancias, por lo que se suele utilizar el conjunto de instancias de Wu y Ting, considerado el m\'as exigente de la literatura porque todas sus bah\'ias est\'an ocupadas al m\'aximo posible, dejando solo libre el espacio m\'inimo para poder relocalizar contenedores. Incluye bah\'ias desde $3\times3$ hasta $6\times7$, con 40 instancias por tama\~no, y cada m\'etodo usado entrega el promedio de relocalizaciones sobre las instancias~\cite{Gulic2022}. La Tabla~\ref{tab:resultados} resume estos promedios. El \'optimo solo pudo obtenerse resolviendo el modelo exacto en bah\'ias de hasta 15 contenedores, no se obtuvo en las mayores ya que el tiempo de c\'alculo lo hac\'ia inviable~\cite{Gulic2022}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+\emph{Tiers} $\times$ \emph{stacks} & $N$ & \emph{Min-max} & \emph{Chain} & \emph{Beam search} & Gen\'etico & \'Optimo \\
+\midrule
+$3\times3$ & 7  & 3,42  & 3,38  & 3,38           & \textbf{3,30}  & 3,30 \\
+$4\times4$ & 13 & 8,75  & 8,57  & 8,43           & \textbf{8,42}  & 8,42 \\
+$5\times5$ & 21 & 17,07 & 16,65 & \textbf{15,60} & \textbf{15,60} & -- \\
+$6\times6$ & 31 & 29,02 & 28,57 & \textbf{26,10} & 26,15          & -- \\
+$6\times7$ & 37 & 34,40 & 34,07 & \textbf{31,00} & 31,62          & -- \\
+\midrule
+Total (20 tama\~nos) &  & 286,35 & 282,91 & \textbf{265,38} & 266,04 & \\
+\bottomrule
+\end{tabular}
+\caption{N\'umero promedio de relocalizaciones en el conjunto de instancias de Wu y Ting (menos es mejor). ``--'' indica que el \'optimo no pudo calcularse. Elaboraci\'on propia a partir de~\cite{Gulic2022}.}
+\label{tab:resultados}
+\end{table}
+
+\emph{Beam search} y el algoritmo gen\'etico de Guli\'c et al. obtienen los mejores resultados, con una diferencia entre ellos de 0,3\% en el total. El algoritmo gen\'etico alcanza el \'optimo en todas las bah\'ias donde pudo calcularse. Las heur\'isticas simples como \emph{min-max} y \emph{chain} hacen entre un 6\% y un 8\% m\'as de relocalizaciones pero obtienen a cambio un tiempo de c\'alculo mucho menor. El algoritmo gen\'etico resuelve las bah\'ias m\'as grandes ($6\times7$) en unos 13 segundos~\cite{Gulic2022}.
+
+\subsection{Tendencias}
+En los \'ultimos a\~nos la investigaci\'on se ha movido hacia m\'etodos h\'ibridos, que combinan t\'ecnicas de optimizaci\'on con otras \'areas. Zhang et al. son los primeros en integrar \emph{machine learning} en el CRP. Usan las soluciones \'optimas de muchas instancias peque\~nas para aprender qu\'e ramas del \'arbol de b\'usqueda conviene podar, y con eso mejoran tanto un \emph{Branch \textup{\&} Bound} como un \emph{beam search}, superando a los m\'etodos anteriores~\cite{Zhang2020}. Tambi\'en se ha propuesto combinar los \emph{solvers} de programaci\'on entera con metaheur\'isticas, lo que se conoce como matheur\'isticas~\cite{Caserta2012}.
+
+Al mismo tiempo, el problema se ha ido acercando a la realidad de los puertos. Se estudian versiones con incertidumbre en el orden de retiro, en tres dimensiones o que consideran el tiempo de la gr\'ua~\cite{Jovanovic2019}. Lehnfeld y Knust ordenan todos estos problemas de apilamiento en problemas de carga, descarga, \emph{pre-marshalling} y combinados, y se\~nalan que todav\'ia falta un conjunto com\'un de instancias para comparar los m\'etodos en cada variante~\cite{Lehnfeld2014}. Entre los trabajos futuros que se proponen est\'an considerar contenedores con la misma prioridad, permitir relocalizaciones entre bah\'ias y extender los m\'etodos a la versi\'on no restringida~\cite{Zhang2020}.
+
+\section{Modelo Matem\'atico}\label{sec:modelo}
+Se presenta el modelo de programaci\'on lineal binaria BRP-II propuesto por Caserta et al.~\cite{Caserta2012} para la variante restringida del problema, en su versi\'on corregida por Zehendner et al.~\cite{Zehendner2015}. El horizonte de tiempo se divide en per\'iodos, donde en cada per\'iodo $t$ se retira exactamente el contenedor $n=t$, junto con todas las relocalizaciones necesarias para despejarlo.
+
+\subsection*{Par\'ametros}
+\begin{itemize}
+\item $W$: cantidad de \emph{stacks} de la bah\'ia, indexados por $i,k \in \{1,\ldots,W\}$.
+\item $H$: altura m\'axima de cada \emph{stack}, con \emph{tiers} indexados por $j,l \in \{1,\ldots,H\}$.
+\item $N$: cantidad de contenedores, indexados por $n \in \{1,\ldots,N\}$ seg\'un su prioridad de retiro.
+\item $T = N$: cantidad de per\'iodos, indexados por $t \in \{1,\ldots,T\}$.
+\item $v_{nt}$: indica si el contenedor $n$ ya fue retirado al comienzo del per\'iodo $t$:
+\[
+v_{nt} = \begin{cases} 0 & \text{si } n \geq t \text{ (a\'un est\'a en la bah\'ia)},\\ 1 & \text{si } n < t \text{ (ya fue retirado)}.\end{cases}
+\]
+\item $M$: constante suficientemente grande.
+\end{itemize}
+Adem\'as, la configuraci\'on inicial de la bah\'ia queda dada por los valores de $b_{ijn1}$, y se exige $W \cdot H \geq N + (H-1)$ para garantizar espacio suficiente~\cite{Caserta2012}.
+
+\subsection*{Variables}
+Todas las variables son binarias, con $i,k \in \{1,\ldots,W\}$, $j,l \in \{1,\ldots,H\}$, $n \in \{1,\ldots,N\}$ y $t \in \{1,\ldots,T\}$:
+\begin{align*}
+b_{ijnt} &= \begin{cases} 1 & \text{si el contenedor } n \text{ est\'a en } (i,j) \text{ al inicio del per\'iodo } t,\\ 0 & \text{en otro caso.}\end{cases}\\
+x_{ijklnt} &= \begin{cases} 1 & \text{si } n \text{ se relocaliza de } (i,j) \text{ a } (k,l) \text{ en el per\'iodo } t,\\ 0 & \text{en otro caso.}\end{cases}\\
+y_{ijnt} &= \begin{cases} 1 & \text{si } n \text{ se retira desde } (i,j) \text{ en el per\'iodo } t,\\ 0 & \text{en otro caso.}\end{cases}
+\end{align*}
+Las variables $b$ describen la configuraci\'on de la bah\'ia en cada per\'iodo, mientras que $x$ e $y$ describen los movimientos que llevan de una configuraci\'on a la siguiente.
+
+\subsection*{Funci\'on objetivo}
+Se busca minimizar la cantidad total de relocalizaciones realizadas durante el retiro de todos los contenedores:
+\begin{equation}
+\min \; \sum_{i=1}^{W}\sum_{j=1}^{H}\sum_{k=1}^{W}\sum_{l=1}^{H}\sum_{n=1}^{N}\sum_{t=1}^{T} x_{ijklnt}
+\end{equation}
+
+\subsection*{Restricciones}
+\begin{enumerate}
+\item \textbf{Ubicaci\'on:} en cada per\'iodo, cada contenedor est\'a en exactamente un \emph{slot} de la bah\'ia o ya fue retirado.
+\begin{equation}
+\sum_{i=1}^{W}\sum_{j=1}^{H} b_{ijnt} + v_{nt} = 1 \qquad \forall n, t
+\end{equation}
+
+\item \textbf{Ocupaci\'on:} cada \emph{slot} contiene a lo m\'as un contenedor.
+\begin{equation}
+\sum_{n=1}^{N} b_{ijnt} \leq 1 \qquad \forall i, j, t
+\end{equation}
+
+\item \textbf{Gravedad:} un \emph{slot} solo puede estar ocupado si el \emph{slot} inmediatamente inferior tambi\'en lo est\'a, no existen contenedores flotando.
+\begin{equation}
+\sum_{n=1}^{N} b_{ijnt} \geq \sum_{n=1}^{N} b_{i,j+1,n,t} \qquad \forall i,\; j=1,\ldots,H-1,\; \forall t
+\end{equation}
+
+\item \textbf{Conservaci\'on de flujo:} la configuraci\'on de un per\'iodo se obtiene a partir de la del per\'iodo anterior, sumando los contenedores que llegan a cada \emph{slot} y restando los que salen de \'el por relocalizaci\'on o por retiro.
+\begin{equation}
+\begin{gathered}
+b_{ijnt} = b_{ijn,t-1} + \sum_{k=1}^{W}\sum_{l=1}^{H} x_{klijn,t-1} - \sum_{k=1}^{W}\sum_{l=1}^{H} x_{ijkln,t-1} - y_{ijn,t-1} \\
+\forall i, j, n,\; t=2,\ldots,T
+\end{gathered}
+\end{equation}
+
+\item \textbf{Orden de retiro:} un contenedor est\'a retirado en el per\'iodo $t$ si y solo si fue retirado en alg\'un per\'iodo anterior. Junto con la definici\'on de $v_{nt}$, esto obliga a retirar el contenedor $n=t$ en el per\'iodo $t$.
+\begin{equation}
+v_{nt} = \sum_{i=1}^{W}\sum_{j=1}^{H}\sum_{t'=1}^{t-1} y_{ijnt'} \qquad \forall n,\; t=2,\ldots,T
+\end{equation}
+
+\item \textbf{LIFO:} los contenedores que bloquean se sacan de arriba hacia abajo, por lo que si un contenedor $q$ estaba sobre un contenedor $n$ y ambos van al mismo \emph{stack}, $q$ no puede terminar sobre $n$. La constante $M$ hace que la restricci\'on solo se active cuando hay un movimiento~\cite{Zehendner2015}.
+\begin{equation}
+\begin{gathered}
+M\left(1 - \sum_{n=1}^{N} x_{ijklnt}\right) \geq \sum_{n=1}^{N}\sum_{j'=j+1}^{H}\sum_{l'=l+1}^{H} x_{ij'kl'nt} \\
+\forall i, k,\; j,l=1,\ldots,H-1,\; \forall t
+\end{gathered}
+\end{equation}
+
+\item \textbf{Acceso al objetivo (variante restringida):} en el per\'iodo $t$ solo se pueden relocalizar contenedores del \emph{stack} donde se encuentra el contenedor objetivo $t$. Si el objetivo est\'a en el \emph{stack} $i$, el lado izquierdo se anula y se proh\'iben los movimientos desde cualquier otro \emph{stack}.
+\begin{equation}
+\begin{gathered}
+M\left(1 - \sum_{j=1}^{H} b_{ijtt}\right) \geq \sum_{j=1}^{H}\sum_{k=1}^{W}\sum_{l=1}^{H}\sum_{n=1}^{N}\sum_{i' \neq i} x_{i'jklnt} \\
+\forall i, t
+\end{gathered}
+\end{equation}
+
+\item \textbf{Sin relocalizaciones en el mismo \emph{stack}:} un contenedor no puede relocalizarse dentro de su propio \emph{stack}.
+\begin{equation}
+x_{ijilnt} = 0 \qquad \forall i, j, l, n, t
+\end{equation}
+
+\item \textbf{Movimiento solo desde el tope:} un contenedor en $(i,j)$ solo puede relocalizarse o retirarse si el contenedor ubicado en $(i,j+1)$ ya fue relocalizado o si ese \emph{slot} est\'a vac\'io~\cite{Zehendner2015}.
+\begin{equation}
+\begin{gathered}
+\sum_{k=1}^{W}\sum_{l=1}^{H}\sum_{n=1}^{N} x_{i,j+1,klnt} - \sum_{n=1}^{N} b_{i,j+1,n,t} + 1 \geq \sum_{k=1}^{W}\sum_{l=1}^{H}\sum_{n=1}^{N} x_{ijklnt} + \sum_{n=1}^{N} y_{ijnt} \\
+\forall i,\; j=1,\ldots,H-1,\; \forall t
+\end{gathered}
+\end{equation}
+\end{enumerate}
+
+\subsection*{Tama\~no del modelo y espacio de b\'usqueda}
+Como $T=N$, el modelo utiliza $(WHN)^2$ variables $x$, $WHN^2$ variables $b$ y $WHN^2$ variables $y$, es decir, $(WHN)^2 + 2WHN^2$ variables binarias en total~\cite{Caserta2012}. Por ejemplo, para una bah\'ia con $W=3$, $H=5$ y $N=9$ se obtienen 20.655 variables, por lo que el espacio de b\'usqueda de esta formulaci\'on es de orden $2^{20655}$, aunque la gran mayor\'ia de esas asignaciones son infactibles. Zehendner et al.~\cite{Zehendner2015} reducen este tama\~no eliminando variables innecesarias y aplicando pre-procesamiento que fija entre el 65\% y el 89\% de ellas. Aun as\'i las instancias grandes generan millones de variables y no pueden resolverse por falta de memoria.
+
+\section{Conclusiones}\label{sec:conclusiones}
+No todas las t\'ecnicas revisadas resuelven exactamente el mismo problema. La mayor\'ia trabaja con la versi\'on restringida, algunas otras abordan tambi\'en la no restringida, como el IDA* de Zhu et al. o la colonia de hormigas de Jovanovic et al. Los conjuntos de instancias tambi\'en cambian entre trabajos (bah\'ias aleatorias, generadas por cada autor o llenas al m\'aximo), por lo que los resultados de distintos \emph{papers} no siempre se pueden comparar directamente.
+
+Lo que tienen en com\'un es que todas buscan minimizar las relocalizaciones y casi todas se apoyan en la misma idea de no dejar un contenedor encima de otro que deba salir antes. Esto aparece en la regla \emph{min-max}, en la heur\'istica \emph{chain} y en las cotas inferiores de los m\'etodos exactos. Por otro lado, la diferencia est\'a en el equilibrio entre calidad y tiempo, los m\'etodos exactos garantizan el \'optimo pero solo sirven en bah\'ias peque\~nas porque el tiempo y la memoria crecen demasiado. Las heur\'isticas responden en segundos pero toman decisiones locales que no se corrigen despu\'es. Las metaheur\'isticas quedan en el medio aunque no garantizan el \'optimo.
+
+Por los resultados revisados, \emph{beam search} y los algoritmos gen\'eticos son hoy las t\'ecnicas m\'as prometedoras para bah\'ias de tama\~no real, y los m\'etodos h\'ibridos con \emph{machine learning} aparecen como la tendencia m\'as reciente.
+
+Como idea para un trabajo futuro se propone aplicar \emph{hill climbing} al problema, donde un movimiento consiste en cambiar el \emph{stack} destino de una relocalizaci\'on y volver a simular el resto. Como esta t\'ecnica puede quedar atrapada en un \'optimo local, se propone usar reinicios, partiendo tanto desde soluciones generadas por heur\'isticas como \emph{min-max} o \emph{chain} como desde soluciones aleatorias, y comparar cu\'al de los dos enfoques entrega mejores resultados. Para evaluar estas ideas de forma justa se usar\'ia el conjunto de instancias de Wu y Ting.
+
+\section{Uso LLMs}
+\begin{itemize}
+\item \textbf{Herramienta utilizada:} Claude Opus 5.5, plan pagado.
+\item \textbf{Prop\'osito de uso:} explicar dudas sobre los art\'iculos y extraer sus datos en fichas con citas y p\'aginas para que el autor releyera y recordara ideas clave, responder preguntas acerca de los \emph{papers}, recomendar referencias adicionales que el autor revis\'o y seleccion\'o, generar borradores de algunas secciones que luego el autor reescribi\'o, escribir en \LaTeX{} el modelo matem\'atico, la figura y la tabla, corregir ortograf\'ia y sugerir conectores. Adem\'as, ense\~n\'o al autor a escribir en tercera persona impersonal y convenciones de citaci\'on como el uso de ``et al.'', lo correg\'ia en caso de no hacerlo y ayud\'o usando el m\'etodo Feynman a aterrizar ideas.
+\item \textbf{Prompts relevantes:} ``entr\'egame la ficha de la secci\'on X'', ``expl\'icame esta restricci\'on con un ejemplo'', ``pasa este texto a \LaTeX{} sin modificar nada'', ``explica bien la diferencia entre heur\'isticas y metaheur\'isticas''.
+\item \textbf{Nivel de edici\'on:} las secciones de contexto, historia, m\'etodos exactos y gran parte de la definici\'on del problema fueron redactadas por el autor. Los borradores generados por la herramienta fueron revisados y reescritos o editados por el autor. Las f\'ormulas del modelo, la figura y la tabla se mantuvieron tras ser revisadas por el autor. El valor principal fue explicar ideas y corregir redacciones.
+\item \textbf{Validaci\'on:} cada dato y cita se contrast\'o con los art\'iculos originales (con n\'umero de p\'agina) y el modelo matem\'atico con la presentaci\'on del ayudante y con Zehendner et al.~\cite{Zehendner2015}.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{Referencias}
+
+\end{document} 
