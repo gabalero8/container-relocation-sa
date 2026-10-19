@@ -8,7 +8,7 @@
 codigo/crp
 codigo/*.o
 
-# Informe (sin los PDFs de los papers)
+# Informe (se evitan papers referenciales)
 !/informe/
 /informe/*
 !/informe/main.tex
@@ -16,7 +16,7 @@ codigo/*.o
 !/informe/Makefile
 !/informe/main.pdf
 
-# Notas de trabajo con Claude (explicito, por si se cambia la lista blanca)
+# Notas y contexto Claude
 claude_notas/
 CLAUDE.md
 .claude/
