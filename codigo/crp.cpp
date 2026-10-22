@@ -74,10 +74,13 @@ int minMax(const Patio& p, int origen, int c) {
 }
 
 // Simula el retiro de los bloques 1..n y devuelve el numero de relocalizaciones.
-// Por ahora todas las decisiones las toma min-max. En lista queda la pila
-// destino de cada relocalizacion, en orden.
-int decodificar(Patio p, vector<int>& lista) {
-    lista.clear();
+// La k-esima relocalizacion va a la pila entrada[k] si existe y es valida
+// (no es la pila origen y no esta llena). Si no, la decide min-max.
+// En salida queda lo que realmente paso (la lista reparada) y en movs cada
+// movimiento completo.
+int decodificar(Patio p, const vector<int>& entrada, vector<int>& salida, vector<Movimiento>& movs) {
+    salida.clear();
+    movs.clear();
     int reloc = 0;
     for (int c = 1; c <= p.n; c++) {
         // buscar en que pila esta c
@@ -90,10 +93,17 @@ int decodificar(Patio p, vector<int>& lista) {
         // mover los bloques que estan encima de c
         while (p.pilas[origen].back() != c) {
             int b = p.pilas[origen].back();
-            int destino = minMax(p, origen, b);
+            int destino;
+            if (reloc < (int)entrada.size() && entrada[reloc] != origen &&
+                (int)p.pilas[entrada[reloc]].size() < p.H) {
+                destino = entrada[reloc];
+            } else {
+                destino = minMax(p, origen, b);
+            }
             p.pilas[origen].pop_back();
             p.pilas[destino].push_back(b);
-            lista.push_back(destino);
+            salida.push_back(destino);
+            movs.push_back({b, origen, destino});
             reloc++;
         }
         p.pilas[origen].pop_back();  // retirar c

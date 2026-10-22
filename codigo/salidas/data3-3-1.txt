@@ -1,0 +1,11 @@
+Instancia: data3-3-1
+Relocalizaciones: 6
+Tiempo: 0.006542 ms
+Lista: S3 S3 S2 S2 S2 S1
+Movimientos (bloque origen destino):
+5 S2 S3
+6 S2 S3
+7 S1 S2
+6 S3 S2
+5 S3 S2
+9 S3 S1

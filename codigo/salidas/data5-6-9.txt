@@ -1,0 +1,32 @@
+Instancia: data5-6-9
+Relocalizaciones: 27
+Tiempo: 0.025458 ms
+Lista: S2 S2 S6 S6 S3 S3 S3 S3 S5 S5 S5 S5 S3 S4 S5 S5 S4 S2 S2 S3 S1 S2 S3 S3 S1 S1 S4
+Movimientos (bloque origen destino):
+13 S3 S2
+7 S3 S2
+20 S3 S6
+29 S3 S6
+16 S4 S3
+11 S5 S3
+23 S5 S3
+27 S5 S3
+29 S6 S5
+20 S6 S5
+25 S6 S5
+26 S6 S5
+10 S4 S3
+13 S2 S4
+24 S2 S5
+18 S2 S5
+17 S2 S4
+27 S3 S2
+23 S3 S2
+14 S6 S3
+17 S4 S1
+21 S1 S2
+30 S1 S3
+24 S5 S3
+26 S5 S1
+25 S5 S1
+29 S5 S4

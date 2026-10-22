@@ -12,6 +12,12 @@ struct Patio {
     vector<vector<int>> pilas;
 };
 
+// Un movimiento: el bloque, la pila de la que sale y la pila a la que llega.
+struct Movimiento {
+    int bloque, origen, destino;
+};
+
 Patio leerInstancia(const string& archivo);
 void imprimirPatio(const Patio& p);
-int decodificar(Patio p, vector<int>& lista);
+int decodificar(Patio p, const vector<int>& entrada, vector<int>& salida,
+                vector<Movimiento>& movs);

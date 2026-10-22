@@ -1,8 +1,23 @@
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <vector>
 #include "crp.h"
 
 using namespace std;
+
+// Escribe la solucion en out (puede ser la pantalla o un archivo).
+void escribirSalida(ostream& out, int reloc, double ms, const vector<int>& lista, const vector<Movimiento>& movs) {
+    out << "Relocalizaciones: " << reloc << endl;
+    out << "Tiempo: " << ms << " ms" << endl;
+    out << "Lista:";
+    for (int d : lista) out << " S" << d + 1;
+    out << endl;
+    out << "Movimientos (bloque origen destino):" << endl;
+    for (Movimiento mv : movs)
+        out << mv.bloque << " S" << mv.origen + 1 << " S" << mv.destino + 1 << endl;
+}
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -15,11 +30,21 @@ int main(int argc, char* argv[]) {
     cout << "m = " << p.m << ", n = " << p.n << ", h = " << p.h << ", H = " << p.H << endl;
     imprimirPatio(p);
 
-    vector<int> lista;
-    int reloc = decodificar(p, lista);
-    cout << "Relocalizaciones (greedy): " << reloc << endl;
-    cout << "Lista:";
-    for (int d : lista) cout << " S" << d + 1;
-    cout << endl;
+    // greedy: min-max
+    vector<int> vacia, lista;
+    vector<Movimiento> movs;
+    auto inicio = chrono::steady_clock::now();
+    int reloc = decodificar(p, vacia, lista, movs);
+    auto fin = chrono::steady_clock::now();
+    double ms = chrono::duration<double, milli>(fin - inicio).count();
+
+    escribirSalida(cout, reloc, ms, lista, movs);  // pantalla
+
+    // archivo: salidas/<nombre de la instancia>.txt
+    string nombre = filesystem::path(argv[1]).stem();
+    ofstream f("salidas/" + nombre + ".txt");
+    f << "Instancia: " << nombre << endl;
+    escribirSalida(f, reloc, ms, lista, movs);
+    cout << "Salida guardada en salidas/" << nombre << ".txt" << endl;
     return 0;
 }
