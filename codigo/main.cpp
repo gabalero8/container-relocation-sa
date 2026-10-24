@@ -1,5 +1,4 @@
 #include <chrono>
-#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <vector>
@@ -7,7 +6,7 @@
 
 using namespace std;
 
-// Escribe la solucion en out (puede ser la pantalla o un archivo).
+// Funcion que escribe la solucion en un archivo de salida o por pantalla segun como se llame.
 void escribirSalida(ostream& out, int reloc, double ms, const vector<int>& lista, const vector<Movimiento>& movs) {
     out << "Relocalizaciones: " << reloc << endl;
     out << "Tiempo: " << ms << " ms" << endl;
@@ -41,8 +40,14 @@ int main(int argc, char* argv[]) {
     escribirSalida(cout, reloc, ms, lista, movs);  // pantalla
 
     // archivo: salidas/<nombre de la instancia>.txt
-    string nombre = filesystem::path(argv[1]).stem();
+    string nombre = argv[1];
+    nombre = nombre.substr(nombre.find_last_of('/') + 1);  // saca la carpeta
+    nombre = nombre.substr(0, nombre.find_last_of('.'));   // saca el .dat
     ofstream f("salidas/" + nombre + ".txt");
+    if (!f) {
+        cerr << "No se pudo crear salidas/" << nombre << ".txt (correr desde la carpeta codigo/)" << endl;
+        return 1;
+    }
     f << "Instancia: " << nombre << endl;
     escribirSalida(f, reloc, ms, lista, movs);
     cout << "Salida guardada en salidas/" << nombre << ".txt" << endl;

@@ -1,6 +1,6 @@
 Instancia: data4-5-3
 Relocalizaciones: 13
-Tiempo: 0.012792 ms
+Tiempo: 0.015 ms
 Lista: S1 S3 S1 S4 S4 S4 S2 S1 S4 S2 S2 S3 S5
 Movimientos (bloque origen destino):
 13 S4 S1

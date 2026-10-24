@@ -19,5 +19,4 @@ struct Movimiento {
 
 Patio leerInstancia(const string& archivo);
 void imprimirPatio(const Patio& p);
-int decodificar(Patio p, const vector<int>& entrada, vector<int>& salida,
-                vector<Movimiento>& movs);
+int decodificar(Patio p, const vector<int>& entrada, vector<int>& salida, vector<Movimiento>& movs);

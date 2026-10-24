@@ -1,6 +1,6 @@
 Instancia: data6-6-3
 Relocalizaciones: 40
-Tiempo: 0.028541 ms
+Tiempo: 0.031709 ms
 Lista: S5 S5 S4 S4 S1 S2 S2 S2 S5 S6 S5 S5 S5 S2 S3 S3 S3 S3 S2 S5 S1 S3 S3 S3 S3 S1 S4 S4 S6 S1 S2 S2 S2 S2 S4 S5 S5 S1 S1 S5
 Movimientos (bloque origen destino):
 3 S2 S5

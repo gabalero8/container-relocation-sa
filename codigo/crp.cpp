@@ -5,7 +5,7 @@
 
 using namespace std;
 
-// linea 1: m n
+// Funcion para leer las instancias de cada archivo.
 Patio leerInstancia(const string& archivo) {
     ifstream f(archivo);
     if (!f) {
@@ -32,6 +32,7 @@ Patio leerInstancia(const string& archivo) {
     return p;
 }
 
+// Funcion para imprimir el patio.
 void imprimirPatio(const Patio& p) {
     for (int i = 0; i < p.m; i++) {
         cout << "S" << i + 1 << ":";
@@ -40,6 +41,7 @@ void imprimirPatio(const Patio& p) {
     }
 }
 
+// Funcion auxiliar que devuelve el minimo de la pila i del patio p.
 int minimoPila(const Patio& p, int i) {
     int mn = p.n + 1;
     for (int b : p.pilas[i]) {
@@ -49,8 +51,8 @@ int minimoPila(const Patio& p, int i) {
 }
 
 // Regla min-max (Caserta 2012): elige la pila destino para el bloque c que
-// esta en la cima de la pila origen. Si hay pilas cuyo minimo es mayor que c,
-// se elige la de menor minimo. Si no, la de mayor minimo. Empate: menor indice.
+// esta en la cima de la pila origen. Si hay pilas que su minimo es mayor que c
+// se elige la de menor minimo. Si no la de mayor minimo. Empate por menor indice.
 int minMax(const Patio& p, int origen, int c) {
     int mejorBuena = -1, minBuena = 0;
     int mejorMala = -1, minMala = 0;
@@ -75,7 +77,7 @@ int minMax(const Patio& p, int origen, int c) {
 
 // Simula el retiro de los bloques 1..n y devuelve el numero de relocalizaciones.
 // La k-esima relocalizacion va a la pila entrada[k] si existe y es valida
-// (no es la pila origen y no esta llena). Si no, la decide min-max.
+// (no es la pila origen y no esta llena). Si no la decide min-max.
 // En salida queda lo que realmente paso (la lista reparada) y en movs cada
 // movimiento completo.
 int decodificar(Patio p, const vector<int>& entrada, vector<int>& salida, vector<Movimiento>& movs) {
