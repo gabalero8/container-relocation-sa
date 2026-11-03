@@ -20,3 +20,6 @@ struct Movimiento {
 Patio leerInstancia(const string& archivo);
 void imprimirPatio(const Patio& p);
 int decodificar(Patio p, const vector<int>& entrada, vector<int>& salida, vector<Movimiento>& movs);
+
+// sa.cpp
+int simulatedAnnealing(const Patio& p, unsigned semilla, vector<int>& mejorLista, vector<Movimiento>& mejorMovs, double& T0);

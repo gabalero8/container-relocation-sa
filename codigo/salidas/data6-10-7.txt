@@ -1,6 +1,7 @@
 Instancia: data6-10-7
+Greedy (solucion inicial): 56
 Relocalizaciones: 56
-Tiempo: 0.063375 ms
+Tiempo: 232.34 ms
 Lista: S10 S2 S2 S6 S1 S6 S7 S4 S4 S4 S4 S4 S10 S10 S10 S10 S10 S5 S5 S5 S5 S5 S3 S5 S9 S8 S3 S3 S8 S8 S8 S3 S8 S3 S4 S8 S10 S7 S8 S8 S4 S6 S5 S6 S7 S1 S6 S3 S4 S9 S1 S5 S1 S2 S9 S2
 Movimientos (bloque origen destino):
 3 S8 S10

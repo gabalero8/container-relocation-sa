@@ -112,3 +112,5 @@ int decodificar(Patio p, const vector<int>& entrada, vector<int>& salida, vector
     }
     return reloc;
 }
+
+
