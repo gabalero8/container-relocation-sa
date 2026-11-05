@@ -1,7 +1,8 @@
 Instancia: data4-5-3
+Movimiento: B, semilla: 1, P0: 0.8, alfa: 0.95, T0: 4.48142
 Greedy (solucion inicial): 13
 Relocalizaciones: 13
-Tiempo: 8.40225 ms
+Tiempo: 3.84792 ms
 Lista: S1 S3 S1 S4 S4 S4 S2 S1 S4 S2 S2 S3 S5
 Movimientos (bloque origen destino):
 13 S4 S1

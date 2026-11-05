@@ -1,3 +1,4 @@
+#include <cctype>
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
@@ -22,7 +23,32 @@ void escribirSalida(ostream& out, int greedy, int reloc, double ms, const vector
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        cerr << "Se debe ingresar: ./crp <instancia.dat en cuestión> [semilla]" << endl;
+        cerr << "Uso: ./crp <instancia.dat> [-s semilla] [-m b|orig] [-p P0] [-a alfa]" << endl;
+        return 1;
+    }
+
+    // leer las banderas, lo que no se ponga queda con el valor por defecto
+    Parametros par;
+    for (int i = 2; i < argc; i += 2) {
+        string flag = argv[i];
+        if (i + 1 >= argc) {
+            cerr << "Falta el valor de " << flag << endl;
+            return 1;
+        }
+        string val = argv[i + 1];
+        for (char& c : val) c = tolower(c);
+        if (flag == "-s") par.semilla = atoi(val.c_str());
+        else if (flag == "-m" && (val == "b" || val == "orig")) par.movB = (val == "b");
+        else if (flag == "-p") par.P0 = atof(val.c_str());
+        else if (flag == "-a") par.alfa = atof(val.c_str());
+        else {
+            cerr << "Bandera o valor no valido: " << flag << " " << val << endl;
+            return 1;
+        }
+    }
+    // P0 y alfa tienen que estar entre 0 y 1 (sin incluirlos), si no T0 o el enfriamiento no tienen sentido
+    if (par.P0 <= 0 || par.P0 >= 1 || par.alfa <= 0 || par.alfa >= 1) {
+        cerr << "P0 y alfa deben estar entre 0 y 1 (sin incluir 0 ni 1)" << endl;
         return 1;
     }
 
@@ -31,19 +57,17 @@ int main(int argc, char* argv[]) {
     cout << "m = " << p.m << ", n = " << p.n << ", h = " << p.h << ", H = " << p.H << endl;
     imprimirPatio(p);
 
-    unsigned semilla = 1;
-    if (argc >= 3) semilla = atoi(argv[2]);
-    cout << "Semilla: " << semilla << endl;
+    cout << "Movimiento: " << (par.movB ? "B" : "original")
+         << ", semilla: " << par.semilla << ", P0: " << par.P0 << ", alfa: " << par.alfa << endl;
 
     // greedy: min-max (solo para mostrar con cuanto parte el SA)
     vector<int> vacia, lista;
     vector<Movimiento> movs;
     int greedy = decodificar(p, vacia, lista, movs);
 
-    // SA (el T0 lo calcula el mismo SA segun la instancia)
     double T0;
     auto inicio = chrono::steady_clock::now();
-    int reloc = simulatedAnnealing(p, semilla, lista, movs, T0);
+    int reloc = simulatedAnnealing(p, par, lista, movs, T0);
     auto fin = chrono::steady_clock::now();
     cout << "T0: " << T0 << endl;
     double ms = chrono::duration<double, milli>(fin - inicio).count();
@@ -60,6 +84,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     f << "Instancia: " << nombre << endl;
+    f << "Movimiento: " << (par.movB ? "B" : "original")
+      << ", semilla: " << par.semilla << ", P0: " << par.P0 << ", alfa: " << par.alfa << ", T0: " << T0 << endl;
     escribirSalida(f, greedy, reloc, ms, lista, movs);
     cout << "Salida guardada en salidas/" << nombre << ".txt" << endl;
     return 0;
