@@ -46,12 +46,13 @@ double calibrarT0(const Patio& p, const vector<int>& lista, int costo, mt19937& 
 
 // Simulated Annealing sobre la lista de destinos por turno.
 // Parte de la solucion greedy (min-max) y calibra T0 con calibrarT0. En cada
-// temperatura hace L iteraciones (L = largo de la lista greedy), baja T = alfa*T y se para
+// temperatura hace L iteraciones (L = factorL * largo de la lista greedy), baja T = alfa*T y se para
 // cuando T < Tf. Tf se fija para que al final empeorar en 1 se acepte un 1%.
 // Devuelve el mejor numero de relocalizaciones y deja en mejorLista y mejorMovs
-// la mejor solucion encontrada. En T0 queda la temperatura inicial usada.
+// la mejor solucion encontrada. En T0 queda la temperatura inicial usada y en evals
+// cuantas soluciones se evaluaron en total (cuantas veces se llamo a decodificar).
 // par.movB elige el movimiento (ver vecino).
-int simulatedAnnealing(const Patio& p, const Parametros& par, vector<int>& mejorLista, vector<Movimiento>& mejorMovs, double& T0) {
+int simulatedAnnealing(const Patio& p, const Parametros& par, vector<int>& mejorLista, vector<Movimiento>& mejorMovs, double& T0, long long& evals) {
     mt19937 gen(par.semilla);
     uniform_real_distribution<double> azar(0.0, 1.0);
 
@@ -59,15 +60,17 @@ int simulatedAnnealing(const Patio& p, const Parametros& par, vector<int>& mejor
     vector<int> vacia, actual;
     vector<Movimiento> movs;
     int costoActual = decodificar(p, vacia, actual, movs);
+    evals = 1;
     int mejorCosto = costoActual;
     mejorLista = actual;
     mejorMovs = movs;
 
     T0 = 0;
-    int L = actual.size();
-    if (L == 0) return 0;  // no hay relocalizaciones, el greedy ya es optimo
+    if (actual.empty()) return 0;  // no hay relocalizaciones, el greedy ya es optimo
+    int L = max(1, (int)round(par.factorL * actual.size()));  // iteraciones por temperatura
 
     T0 = calibrarT0(p, actual, costoActual, gen, par.movB, par.P0);
+    evals += 100;  // los vecinos que usa calibrarT0
     double Tf = -1.0 / log(0.01);
     double T = T0;
     while (T > Tf) {
@@ -75,6 +78,7 @@ int simulatedAnnealing(const Patio& p, const Parametros& par, vector<int>& mejor
             vector<int> v = vecino(actual, p.m, gen, par.movB);
             vector<int> reparada;
             int costo = decodificar(p, v, reparada, movs);
+            evals++;
             int delta = costo - costoActual;
             // si mejora o queda igual se acepta, si empeora se acepta con prob e^(-delta/T)
             if (delta <= 0 || azar(gen) < exp(-delta / T)) {

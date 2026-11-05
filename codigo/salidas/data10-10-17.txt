@@ -1,8 +1,8 @@
 Instancia: data10-10-17
-Movimiento: B, semilla: 1, P0: 0.8, alfa: 0.95, T0: 4.48142
+Movimiento: B, semilla: 1, P0: 0.8, alfa: 0.95, factorL: 1, T0: 4.48142, evaluaciones: 10301
 Greedy (solucion inicial): 170
 Relocalizaciones: 155
-Tiempo: 635.236 ms
+Tiempo: 745.299 ms
 Lista: S1 S4 S5 S1 S6 S8 S8 S8 S3 S8 S8 S8 S8 S2 S2 S2 S2 S4 S3 S2 S2 S2 S2 S2 S9 S2 S2 S2 S6 S6 S6 S6 S6 S6 S6 S6 S6 S6 S6 S1 S10 S6 S1 S7 S3 S5 S1 S10 S1 S1 S1 S3 S1 S1 S1 S1 S3 S9 S9 S9 S9 S9 S9 S7 S7 S3 S7 S7 S7 S7 S4 S4 S4 S7 S4 S10 S10 S10 S4 S10 S10 S7 S7 S10 S10 S8 S4 S8 S10 S7 S5 S8 S5 S10 S8 S5 S8 S10 S8 S8 S2 S8 S7 S2 S5 S2 S2 S8 S2 S2 S2 S3 S2 S4 S3 S9 S9 S4 S9 S3 S9 S1 S1 S1 S1 S1 S2 S1 S7 S3 S3 S2 S9 S5 S5 S6 S8 S1 S6 S5 S1 S3 S5 S4 S7 S8 S9 S6 S6 S4 S4 S5 S6 S8 S10
 Movimientos (bloque origen destino):
 47 S8 S1

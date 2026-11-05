@@ -23,11 +23,11 @@ void escribirSalida(ostream& out, int greedy, int reloc, double ms, const vector
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        cerr << "Uso: ./crp <instancia.dat> [-s semilla] [-m b|orig] [-p P0] [-a alfa]" << endl;
+        cerr << "Uso: ./crp <instancia.dat> [-s semilla] [-m b|orig] [-p P0] [-a alfa] [-l factorL]" << endl;
         return 1;
     }
 
-    // leer las banderas, lo que no se ponga queda con el valor por defecto
+    // leer las flags, lo que no se ponga queda con el valor por defecto
     Parametros par;
     for (int i = 2; i < argc; i += 2) {
         string flag = argv[i];
@@ -41,8 +41,9 @@ int main(int argc, char* argv[]) {
         else if (flag == "-m" && (val == "b" || val == "orig")) par.movB = (val == "b");
         else if (flag == "-p") par.P0 = atof(val.c_str());
         else if (flag == "-a") par.alfa = atof(val.c_str());
+        else if (flag == "-l") par.factorL = atof(val.c_str());
         else {
-            cerr << "Bandera o valor no valido: " << flag << " " << val << endl;
+            cerr << "Flag o valor no valido: " << flag << " " << val << endl;
             return 1;
         }
     }
@@ -51,14 +52,18 @@ int main(int argc, char* argv[]) {
         cerr << "P0 y alfa deben estar entre 0 y 1 (sin incluir 0 ni 1)" << endl;
         return 1;
     }
+    if (par.factorL <= 0) {
+        cerr << "factorL debe ser mayor que 0" << endl;
+        return 1;
+    }
 
     Patio p = leerInstancia(argv[1]);
     cout << "Instancia: " << argv[1] << endl;
     cout << "m = " << p.m << ", n = " << p.n << ", h = " << p.h << ", H = " << p.H << endl;
     imprimirPatio(p);
 
-    cout << "Movimiento: " << (par.movB ? "B" : "original")
-         << ", semilla: " << par.semilla << ", P0: " << par.P0 << ", alfa: " << par.alfa << endl;
+    cout << "Movimiento: " << (par.movB ? "B" : "original") << ", semilla: " << par.semilla
+         << ", P0: " << par.P0 << ", alfa: " << par.alfa << ", factorL: " << par.factorL << endl;
 
     // greedy: min-max (solo para mostrar con cuanto parte el SA)
     vector<int> vacia, lista;
@@ -66,10 +71,12 @@ int main(int argc, char* argv[]) {
     int greedy = decodificar(p, vacia, lista, movs);
 
     double T0;
+    long long evals;
     auto inicio = chrono::steady_clock::now();
-    int reloc = simulatedAnnealing(p, par, lista, movs, T0);
+    int reloc = simulatedAnnealing(p, par, lista, movs, T0, evals);
     auto fin = chrono::steady_clock::now();
     cout << "T0: " << T0 << endl;
+    cout << "Evaluaciones: " << evals << endl;
     double ms = chrono::duration<double, milli>(fin - inicio).count();
 
     escribirSalida(cout, greedy, reloc, ms, lista, movs);  // pantalla
@@ -84,8 +91,9 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     f << "Instancia: " << nombre << endl;
-    f << "Movimiento: " << (par.movB ? "B" : "original")
-      << ", semilla: " << par.semilla << ", P0: " << par.P0 << ", alfa: " << par.alfa << ", T0: " << T0 << endl;
+    f << "Movimiento: " << (par.movB ? "B" : "original") << ", semilla: " << par.semilla
+      << ", P0: " << par.P0 << ", alfa: " << par.alfa << ", factorL: " << par.factorL
+      << ", T0: " << T0 << ", evaluaciones: " << evals << endl;
     escribirSalida(f, greedy, reloc, ms, lista, movs);
     cout << "Salida guardada en salidas/" << nombre << ".txt" << endl;
     return 0;

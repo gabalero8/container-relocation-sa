@@ -1,8 +1,8 @@
 Instancia: data5-9-25
-Movimiento: B, semilla: 1, P0: 0.8, alfa: 0.95, T0: 4.48142
+Movimiento: B, semilla: 1, P0: 0.8, alfa: 0.95, factorL: 1, T0: 4.48142, evaluaciones: 2321
 Greedy (solucion inicial): 37
 Relocalizaciones: 36
-Tiempo: 36.9934 ms
+Tiempo: 42.536 ms
 Lista: S8 S1 S1 S9 S8 S4 S3 S3 S3 S5 S5 S2 S5 S2 S3 S9 S5 S2 S2 S7 S9 S2 S9 S9 S4 S6 S9 S8 S2 S3 S8 S9 S4 S1 S3 S1
 Movimientos (bloque origen destino):
 9 S3 S8

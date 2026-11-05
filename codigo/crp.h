@@ -27,7 +27,8 @@ struct Parametros {
     bool movB = true;      // true = movimiento B, false = movimiento original
     double P0 = 0.8;       // prob. de aceptar el empeoramiento tipico al inicio (para T0)
     double alfa = 0.95;    // factor de enfriamiento, T = alfa * T
+    double factorL = 1.0;  // iteraciones por temperatura = factorL * largo de la lista greedy
 };
 
 // sa.cpp
-int simulatedAnnealing(const Patio& p, const Parametros& par, vector<int>& mejorLista, vector<Movimiento>& mejorMovs, double& T0);
+int simulatedAnnealing(const Patio& p, const Parametros& par, vector<int>& mejorLista, vector<Movimiento>& mejorMovs, double& T0, long long& evals);

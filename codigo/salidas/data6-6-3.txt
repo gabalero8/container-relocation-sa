@@ -1,8 +1,8 @@
 Instancia: data6-6-3
-Movimiento: B, semilla: 1, P0: 0.8, alfa: 0.95, T0: 4.48142
+Movimiento: B, semilla: 1, P0: 0.8, alfa: 0.95, factorL: 1, T0: 4.48142, evaluaciones: 2501
 Greedy (solucion inicial): 40
 Relocalizaciones: 34
-Tiempo: 28.2802 ms
+Tiempo: 32.1523 ms
 Lista: S6 S6 S4 S3 S1 S1 S2 S2 S5 S2 S6 S5 S5 S5 S2 S5 S3 S5 S3 S3 S2 S5 S1 S1 S3 S3 S3 S4 S3 S4 S2 S2 S2 S2
 Movimientos (bloque origen destino):
 3 S2 S6
