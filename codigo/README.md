@@ -32,7 +32,7 @@ Se ponen después del archivo, en cualquier orden. Los que no se pongan quedan c
 | Flag | Qué es | Valores | Por defecto |
 |---|---|---|---|
 | `-s` | semilla del generador aleatorio (misma semilla = mismo resultado) | entero | `1` |
-| `-m` | movimiento: `b` = cambia un turno y lo posterior lo decide min-max, `orig` = cambia un turno y mantiene el resto | `b` / `orig` (da lo mismo mayúscula o minúscula) | `b` |
+| `-m` | movimiento: `b` = movimiento B del informe (con reconstrucción: cambia un turno y lo posterior lo decide min-max), `orig` = movimiento A del informe (puntual: cambia un turno y mantiene el resto) | `b` / `orig` (da lo mismo mayúscula o minúscula) | `b` |
 | `-p` | P0: probabilidad de aceptar el empeoramiento típico al inicio (con ella se calcula T0) | entre 0 y 1 | `0.8` |
 | `-a` | alfa: factor de enfriamiento (`T = alfa * T`) | entre 0 y 1 | `0.95` |
 | `-l` | factorL: iteraciones por temperatura = factorL × largo de la lista greedy | mayor que 0 | `1` |
@@ -69,6 +69,14 @@ Corre el SA con 7 configuraciones (la base y variando un parámetro a la vez: P0
 | `parametros.csv` | una fila por corrida: instancia, configuración, movimiento, semilla, greedy, resultado del SA, T0, evaluaciones y tiempo |
 | `vecindad_tramos.csv` | vecinos de la solución greedy que mejoran, empatan o empeoran, según la posición del turno cambiado |
 | `vecindad_empeoran.csv` | de los vecinos que empeoran, cuántos lo hacen en +1, +2, ... |
+| `figuras.pdf` | figura del informe (vecindario por tramo y mejora por configuración) |
+
+La figura se genera aparte (no está dentro de `make experimentos` porque requiere matplotlib):
+
+```
+python3 -m pip install matplotlib    # una sola vez
+python3 experimentos/graficos.py
+```
 
 Los resultados del informe se obtuvieron en Linux con g++ 13. Con la misma semilla, otro Linux con g++ da las mismas relocalizaciones (los tiempos dependen del computador).
 
@@ -115,6 +123,6 @@ Movimientos (bloque origen destino):
 | `sa.cpp` | Simulated Annealing: vecino, cálculo de T0 y ciclo principal |
 | `main.cpp` | programa principal y escritura de salida |
 | `Makefile` | `make`, `make run`, `make experimentos`, `make clean` |
-| `experimentos/` | `correr.sh` (corre los experimentos), `vecindad.cpp` (mide el vecindario) y `resultados/` |
+| `experimentos/` | `correr.sh` (corre los experimentos), `vecindad.cpp` (mide el vecindario), `graficos.py` (genera la figura) y `resultados/` |
 | `instancias/` | las 12 instancias del curso |
 | `salidas/` | resultados (uno por instancia) |

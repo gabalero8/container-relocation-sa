@@ -13,12 +13,24 @@
 \setlist{itemsep=2pt, topsep=4pt}
 \usepackage{tikz}
 \usepackage{booktabs}
+\usepackage[font=small]{caption}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicwhile{\textbf{mientras}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{entonces}}
+\algrenewcommand\algorithmicreturn{\textbf{retornar}}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Salida:}}
 \usepackage[top=3cm,bottom=3cm,left=3.5cm,right=3.5cm,footskip=1.5cm,headheight=1.5cm,headsep=.5cm,textheight=3cm]{geometry}
 
 
 
 \begin{document}
-\title{Inteligencia Artificial \\ \begin{Large}Estado del Arte: Container Relocation Problem (CRP)\end{Large}}
+\title{Inteligencia Artificial \\ \begin{Large}Informe Final: Container Relocation Problem (CRP)\end{Large}}
 \author{Gabriel Lira \\ Rol: 202373054-8}
 \date{\today}
 \maketitle
@@ -28,22 +40,24 @@
 \section*{Evaluaci\'on}
 
 \begin{tabular}{ll}
-Resumen (5\%): & \underline{\hspace{2cm}} \\
-Introducci\'on (5\%):  & \underline{\hspace{2cm}} \\
-Definici\'on del Problema (10\%):  & \underline{\hspace{2cm}} \\
-Estado del Arte (40\%):  & \underline{\hspace{2cm}} \\
-Modelo Matem\'atico (20\%): &  \underline{\hspace{2cm}}\\
-Conclusiones (15\%): &  \underline{\hspace{2cm}}\\
-Bibliograf\'ia (5\%): & \underline{\hspace{2cm}}\\
- &  \\
-\textbf{Nota Final (100\%)}:   & \underline{\hspace{2cm}}
+C\'odigo Fuente (20 \%): & \underline{\hspace{2cm}}\\
+Resumen (2 \%): & \underline{\hspace{2cm}}\\
+Introducci\'on (3 \%): & \underline{\hspace{2cm}}\\
+Representaci\'on (10 \%): & \underline{\hspace{2cm}} \\
+Descripci\'on del algoritmo (20 \%): & \underline{\hspace{2cm}} \\
+Experimentos (10 \%): & \underline{\hspace{2cm}} \\
+Resultados (10 \%): & \underline{\hspace{2cm}} \\
+Conclusiones (20 \%): & \underline{\hspace{2cm}}\\
+Bibliograf\'ia (5 \%): & \underline{\hspace{2cm}}\\
+ & \\
+\textbf{Nota Final (100 \%)}: & \underline{\hspace{2cm}}
 \end{tabular}
 %---------------------------------------------------------------------------%
 \vspace{2cm}
 
 
 \begin{abstract}
-El \emph{Container Relocation Problem} (CRP) consiste en retirar contenedores apilados en una bah\'ia en un orden dado, haciendo la menor cantidad posible de movimientos extra para despejar los que quedan bloqueados. Es un problema importante para la eficiencia de los puertos y se ha demostrado que es NP-duro. En este documento se define el problema y sus variantes, se revisa el estado del arte, desde m\'etodos exactos hasta heur\'isticas y metaheur\'isticas y se presenta el modelo matem\'atico BRP-II. Se concluye que los m\'etodos exactos solo sirven para bah\'ias peque\~nas, mientras que \emph{beam search} y los algoritmos gen\'eticos logran los mejores resultados en instancias de tama\~no real, adem\'as se plantea como trabajo futuro aplicar \emph{hill climbing} al problema.
+El \emph{Container Relocation Problem} (CRP) consiste en retirar contenedores apilados en una bah\'ia en un orden dado, haciendo la menor cantidad posible de movimientos extra para despejar los que quedan bloqueados. Es un problema importante para la eficiencia de los puertos y se ha demostrado que es NP-duro. En este documento se revisa el estado del arte y el modelo matem\'atico BRP-II, y se resuelve la variante restringida con una soluci\'on inicial \emph{greedy} basada en la regla \emph{min-max}, mejorada con \emph{Simulated Annealing}. Se comparan dos movimientos sobre una representaci\'on por turno y se encuentra que cambiar un turno manteniendo el resto casi nunca mejora la soluci\'on, mientras que reconstruir lo posterior con \emph{min-max} logra una mejora promedio de entre 8,6\% y 10,3\% sobre la soluci\'on inicial en 12 instancias del \emph{benchmark} de Caserta et al. Con este movimiento y la configuraci\'on base de par\'ametros, cada ejecuci\'on tarda menos de un segundo.
 \end{abstract}
 
 \section{Introducci\'on}
@@ -51,9 +65,9 @@ En las terminales portuarias, los contenedores se almacenan apilados en bah\'ias
 
 La relevancia del problema est\'a en que cada relocalizaci\'on es un movimiento improductivo de la gr\'ua, que toma entre 1 y 2 minutos~\cite{Kim2006} y que domina el costo total de la operaci\'on de retiro~\cite{Zhu2012}. Por esto, reducir el n\'umero de relocalizaciones permite disminuir el tiempo que los buques permanecen en el puerto y aumentar la eficiencia de la terminal.
 
-El prop\'osito de este trabajo es estudiar el estado del arte del CRP, documentando las principales t\'ecnicas que se han utilizado para resolverlo, sus representaciones, resultados y limitaciones, y presentar un modelo matem\'atico del problema. Este estudio servir\'a como base para implementar y evaluar un algoritmo de resoluci\'on.
+El prop\'osito de este trabajo es estudiar el estado del arte del CRP y resolver su variante restringida con una soluci\'on inicial \emph{greedy} basada en la regla \emph{min-max}, mejorada con \emph{Simulated Annealing}. El algoritmo se implement\'o en C++ y se evalu\'o en Linux sobre 12 instancias del \emph{benchmark} de Caserta et al.~\cite{Caserta2012}, comparando dos movimientos y distintas configuraciones de par\'ametros. Como resultado principal, el movimiento que reconstruye lo posterior con \emph{min-max} mejora la soluci\'on inicial entre un 8,6\% y un 10,3\% en promedio, mientras que el que mantiene el resto casi no la mejora.
 
-El documento se organiza de la siguiente forma. En la Secci\'on~\ref{sec:definicion} se define el problema, sus restricciones, su dificultad y sus variantes. En la Secci\'on~\ref{sec:estado} se revisa el estado del arte, el origen del problema, los m\'etodos exactos, heur\'isticos y metaheur\'isticos, las representaciones utilizadas, los resultados obtenidos y las tendencias actuales. En la Secci\'on~\ref{sec:modelo} se presenta el modelo matem\'atico y en la Secci\'on~\ref{sec:conclusiones} se exponen las conclusiones del estudio.
+El documento se organiza de la siguiente forma. En la Secci\'on~\ref{sec:definicion} se define el problema y sus variantes, en la Secci\'on~\ref{sec:estado} se revisa el estado del arte y en la Secci\'on~\ref{sec:modelo} se presenta el modelo matem\'atico. Luego, en la Secci\'on~\ref{sec:representacion} se describe la representaci\'on, en la Secci\'on~\ref{sec:algoritmo} el algoritmo, en las Secciones~\ref{sec:experimentos} y~\ref{sec:resultados} los experimentos y sus resultados, y en la Secci\'on~\ref{sec:conclusiones} las conclusiones.
 
 \section{Definici\'on del Problema}\label{sec:definicion}
 En puertos y bodegas, los contenedores se apilan en una \emph{bah\'ia}, la cual est\'a formada por $W$ pilas (\emph{stacks}) de altura m\'axima $H$ (\emph{tiers}). Cada posici\'on dentro de la bah\'ia se denomina \emph{slot} y en la literatura se suele identificar mediante el par (\emph{stack}, \emph{tier}). En el problema, cada uno de los $N$ contenedores tiene asignada una prioridad entre $1$ y $N$, y deben retirarse estrictamente en ese orden. Un contenedor solo puede retirarse si se encuentra en el tope de su \emph{stack}, de lo contrario, es necesario relocalizar hacia otros \emph{stacks} los contenedores que tiene encima (ver Figura~\ref{fig:bahia}). La optimizaci\'on de este proceso tiene como objetivo reducir costos y tiempos de operaci\'on, y puede aplicarse tanto a contenedores como a pallets, cajas, entre otros~\cite{Caserta2012}.
@@ -81,7 +95,7 @@ En puertos y bodegas, los contenedores se apilan en una \emph{bah\'ia}, la cual 
 \node at (1.5,-1.3) {(b)};
 \end{scope}
 \end{tikzpicture}
-\caption{Ejemplo de bah\'ia con $W=3$, $H=3$ y $N=6$. (a) Para retirar el contenedor objetivo 1 (sombreado) se deben relocalizar primero el 5 y luego el 3. (b) Configuraci\'on tras ambas relocalizaciones y el retiro del contenedor 1. Elaboraci\'on propia.}
+\caption{Ejemplo de bah\'ia con $W=3$, $H=3$ y $N=6$. (a)~Para retirar el contenedor objetivo 1 (sombreado) se deben relocalizar primero el 5 y luego el 3. (b)~Configuraci\'on tras ambas relocalizaciones y el retiro del contenedor 1. Elaboraci\'on propia.}
 \label{fig:bahia}
 \end{figure}
 
@@ -188,9 +202,10 @@ Se presenta el modelo de programaci\'on lineal binaria BRP-II propuesto por Case
 \[
 v_{nt} = \begin{cases} 0 & \text{si } n \geq t \text{ (a\'un est\'a en la bah\'ia)},\\ 1 & \text{si } n < t \text{ (ya fue retirado)}.\end{cases}
 \]
-\item $M$: constante suficientemente grande.
+\item $a_{ijn}$: vale 1 si el contenedor $n$ est\'a en $(i,j)$ en la configuraci\'on inicial, y 0 si no.
+\item $M$: constante suficientemente grande, se usa $M = H-1$, ya que sobre un contenedor caben a lo m\'as $H-1$ contenedores.
 \end{itemize}
-Adem\'as, la configuraci\'on inicial de la bah\'ia queda dada por los valores de $b_{ijn1}$, y se exige $W \cdot H \geq N + (H-1)$ para garantizar espacio suficiente~\cite{Caserta2012}.
+Adem\'as, se exige $W \cdot H \geq N + (H-1)$ para garantizar espacio suficiente~\cite{Caserta2012}.
 
 \subsection*{Variables}
 Todas las variables son binarias, con $i,k \in \{1,\ldots,W\}$, $j,l \in \{1,\ldots,H\}$, $n \in \{1,\ldots,N\}$ y $t \in \{1,\ldots,T\}$:
@@ -209,6 +224,11 @@ Se busca minimizar la cantidad total de relocalizaciones realizadas durante el r
 
 \subsection*{Restricciones}
 \begin{enumerate}
+\item \textbf{Configuraci\'on inicial:} en el primer per\'iodo, la bah\'ia est\'a como en la instancia.
+\begin{equation}
+b_{ijn1} = a_{ijn} \qquad \forall i, j, n
+\end{equation}
+
 \item \textbf{Ubicaci\'on:} en cada per\'iodo, cada contenedor est\'a en exactamente un \emph{slot} de la bah\'ia o ya fue retirado.
 \begin{equation}
 \sum_{i=1}^{W}\sum_{j=1}^{H} b_{ijnt} + v_{nt} = 1 \qquad \forall n, t
@@ -270,22 +290,216 @@ x_{ijilnt} = 0 \qquad \forall i, j, l, n, t
 \subsection*{Tama\~no del modelo y espacio de b\'usqueda}
 Como $T=N$, el modelo utiliza $(WHN)^2$ variables $x$, $WHN^2$ variables $b$ y $WHN^2$ variables $y$, es decir, $(WHN)^2 + 2WHN^2$ variables binarias en total~\cite{Caserta2012}. Por ejemplo, para una bah\'ia con $W=3$, $H=5$ y $N=9$ se obtienen 20.655 variables, por lo que el espacio de b\'usqueda de esta formulaci\'on es de orden $2^{20655}$, aunque la gran mayor\'ia de esas asignaciones son infactibles. Zehendner et al.~\cite{Zehendner2015} reducen este tama\~no eliminando variables innecesarias y aplicando pre-procesamiento que fija entre el 65\% y el 89\% de ellas. Aun as\'i las instancias grandes generan millones de variables y no pueden resolverse por falta de memoria.
 
+\section{Representaci\'on}\label{sec:representacion}
+Para la representaci\'on se us\'o una lista de instrucciones donde cada posici\'on de la lista indica a qu\'e \emph{stack} se mover\'a cada contenedor que bloquea, en el orden en que debe relocalizarse. Por ejemplo, en la instancia \texttt{data3-3-1} (Figura~\ref{fig:representacion}), primero se retira el contenedor 1, que ya est\'a en el tope. Luego, para retirar el contenedor 2, hay que mover primero el 5, que est\'a en el tope de su \emph{stack}, y despu\'es el 6. La lista $[s_3, s_3, s_2, s_2, s_2, s_1]$ indica que el 5 se mueve a $s_3$, luego el 6 tambi\'en se mueve a $s_3$, y as\'i con las relocalizaciones siguientes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.6, every node/.style={font=\small}]
+% Panel (a): tras retirar el 1, el objetivo es el 2
+\draw[dashed, gray] (0,0) rectangle (3,5);
+\fill[gray!35] (1,0) rectangle (2,1);
+\foreach \x/\y/\n in {0/0/3, 0/1/7, 1/0/2, 1/1/6, 1/2/5, 2/0/8, 2/1/9, 2/2/4}
+  \draw (\x,\y) rectangle ++(1,1) node[midway] {\n};
+\draw[thick] (-0.3,0) -- (3.3,0);
+\draw[->, thick] (1.6,3.05) .. controls (1.6,3.8) and (2.5,3.9) .. (2.5,3.15) node[pos=0.5, above] {\scriptsize 1};
+\draw[->, thick] (1.3,3.05) .. controls (1.3,5.8) and (2.5,5.8) .. (2.5,4.15) node[pos=0.5, above] {\scriptsize 2};
+\foreach \x in {1,2,3} \node at (\x-0.5,-0.45) {$s_{\x}$};
+\node at (1.5,-1.3) {(a)};
+% Panel (b): tras aplicar las dos primeras posiciones de la lista
+\begin{scope}[xshift=5cm]
+\draw[dashed, gray] (0,0) rectangle (3,5);
+\fill[gray!35] (1,0) rectangle (2,1);
+\foreach \x/\y/\n in {0/0/3, 0/1/7, 1/0/2, 2/0/8, 2/1/9, 2/2/4, 2/3/5, 2/4/6}
+  \draw (\x,\y) rectangle ++(1,1) node[midway] {\n};
+\draw[thick] (-0.3,0) -- (3.3,0);
+\foreach \x in {1,2,3} \node at (\x-0.5,-0.45) {$s_{\x}$};
+\node at (1.5,-1.3) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{Representaci\'on por turno en la instancia \texttt{data3-3-1} ($W=3$, $H=5$, $N=9$). (a)~Tras retirar el contenedor 1, el objetivo es el 2 (sombreado) y se deben relocalizar el 5 y luego el 6. (b)~Configuraci\'on tras aplicar las dos primeras posiciones de la lista $[s_3, s_3, s_2, s_2, s_2, s_1]$. Elaboraci\'on propia.}
+\label{fig:representacion}
+\end{figure}
+
+Esto basta en la variante restringida, dado que solamente se mueven contenedores que est\'an en el \emph{stack} del de prioridad actual y siempre desde el tope~\cite{Caserta2012}. Por lo tanto, lo \'unico que se decide es hacia qu\'e \emph{stack} va cada uno.
+
+Esta representaci\'on es siempre factible, dado que cuando un movimiento no es v\'alido, es decir, se mueve hacia el mismo \emph{stack} en el que ya estaba o hacia un \emph{stack} que est\'a lleno, el movimiento es reparado con \emph{greedy} min-max y se contin\'ua simulando el resto de la lista. Lo mismo ocurre si la lista se acaba antes de retirar todos los contenedores. Una idea similar usan Guli\'c et al.\ en su algoritmo gen\'etico, donde los destinos inv\'alidos se omiten y toda soluci\'on resulta factible~\cite{Gulic2022}. Adem\'as, siempre se guarda la lista reparada, es decir, lo que realmente ocurri\'o, por lo que cada lista guardada corresponde a una \'unica secuencia de movimientos y viceversa.
+
+El \'optimo es representable dado que, en la variante restringida, el orden de retiro y los contenedores que deben moverse est\'an fijos, por lo que cualquier soluci\'on factible, incluida la \'optima, queda completamente descrita por su secuencia de \emph{stacks} destino.
+
+En cuanto al espacio de b\'usqueda, en cada relocalizaci\'on hay a lo m\'as $W-1$ destinos posibles, por lo que una soluci\'on con $R$ relocalizaciones tiene a lo m\'as $(W-1)^R$ listas posibles, todas factibles tras la reparaci\'on. Por ejemplo, en \texttt{data3-3-1} ($W=3$) la soluci\'on \emph{greedy} tiene $R=6$, es decir, a lo m\'as $2^6=64$ listas de ese largo, mientras que el modelo binario de la Secci\'on~\ref{sec:modelo}, para una bah\'ia del mismo tama\~no, tiene un espacio de orden $2^{20655}$.
+
+Se tom\'o por turno, ya que al hacerlo por contenedor, hab\'ia contenedores que se mov\'ian m\'as de una vez, por lo tanto no se pod\'ia indicar el destino de su segunda relocalizaci\'on. Adem\'as, se not\'o que en instancias grandes la mayor\'ia de los contenedores relocalizados se mueven m\'as de una vez (40 de 50 en \texttt{data10-6-9} y 62 de 79 en \texttt{data10-10-17}, con la soluci\'on \emph{greedy}), por lo tanto se mantuvo la representaci\'on actual.
+
+\section{Descripci\'on del algoritmo}\label{sec:algoritmo}
+
+\paragraph{Visi\'on general.} Se lee la instancia y, seguido de esto, se genera una soluci\'on inicial con \emph{greedy} min-max. Una vez esto est\'a listo, se calcula una temperatura inicial $T_0$ en referencia al empeoramiento t\'ipico de cada instancia. Luego se corren los ciclos del \emph{simulated annealing} y se entrega la mejor soluci\'on encontrada. El ciclo consiste en generar un vecino cambiando una posici\'on al azar de la lista y rehaciendo lo posterior con min-max. Se eval\'ua decodificando la lista, lo que entrega la cantidad de relocalizaciones, y se decide si se acepta o no, actualizando la mejor si es necesario. Esto se repite $L$ veces y luego se enfr\'ia la temperatura (Algoritmo~\ref{alg:sa}).
+
+\paragraph{Funci\'on de evaluaci\'on.} La funci\'on de evaluaci\'on cuenta el n\'umero de relocalizaciones de la soluci\'on decodificada. Es la misma funci\'on objetivo del modelo matem\'atico y no requiere penalizaciones, ya que si se encuentra alg\'un movimiento inv\'alido, este es reparado por el \emph{greedy} min-max.
+
+\paragraph{Soluci\'on inicial.} Para la soluci\'on inicial se ejecuta el \emph{greedy} min-max de Caserta et al.~\cite{Caserta2012}, que toma cada contenedor que est\'e bloqueando al contenedor objetivo actual y calcula el m\'inimo de cada otro \emph{stack} para compararlos. Si encuentra alg\'un m\'inimo que sea mayor que el bloqueante actual, lo mueve hacia ese \emph{stack}, ya que es donde menos estorba a los dem\'as, y si hay varios, elige el de menor m\'inimo. En caso contrario, si no hay ninguno mayor, se queda con el m\'aximo de los m\'inimos. Si hay empates, se toma el de menor \'indice. Esta es la misma regla que se usa para reparar las listas.
+
+\paragraph{Movimiento.} Se elige un turno $k$ al azar y se le asigna otro \emph{stack} al azar, distinto del actual, donde todos tienen la misma probabilidad. Se usaron dos movimientos durante las pruebas. El movimiento A (puntual) mantiene el resto de la lista, es decir, se hace solamente un cambio y todo lo dem\'as queda igual. En cambio, en el movimiento B (con reconstrucci\'on), que es el que se usa finalmente seg\'un los resultados de los experimentos, todo lo que est\'a despu\'es del turno $k$ es decidido por min-max seg\'un el patio nuevo. Por ejemplo, en \texttt{data3-3-1}, cambiar el destino de la primera relocalizaci\'on a $s_1$ da 8 relocalizaciones con el movimiento A y 7 con el movimiento B. Este cambio de movimiento se eligi\'o dado que, con A, cambiar un turno temprano desordenaba todos los siguientes, lo que generaba un efecto en cadena. El detalle de esto se ver\'a en las Secciones~\ref{sec:experimentos} y~\ref{sec:resultados}.
+
+\paragraph{Aceptaci\'on.} Si el vecino mejora o empata, se acepta siempre. Si empeora en $\Delta$, se acepta solo con una probabilidad $e^{-\Delta/T}$. Siempre se guarda aparte la mejor soluci\'on, ya que esa es la que ser\'a entregada al final.
+
+\paragraph{Temperatura y par\'ametros.} Para calcular $T_0$ se toman 100 vecinos de la soluci\'on inicial y se calcula la mediana $\Delta_{med}$ de los que empeoran. $T_0$ ser\'a la temperatura con la cual el empeoramiento t\'ipico calculado se acepta con probabilidad del 80\% al inicio, es decir, $T_0 = -\Delta_{med}/\ln(0{,}8)$. El motivo de esto es que la escala de los $\Delta$ cambia mucho entre instancias, ya que una instancia peque\~na puede tener un empeoramiento t\'ipico de 1 o 2, mientras que una grande puede tener uno de m\'as de 20. Con el enfriamiento geom\'etrico la temperatura se actualiza como $T \leftarrow \alpha T$, con $\alpha = 0{,}95$, es decir, en cada cambio de temperatura esta se multiplica por 0,95 y baja un 5\%. Esto se hace cada $L$ iteraciones, donde $L$ es un factor multiplicado por el largo de la lista inicial entregada por el \emph{greedy}. El factor comienza siendo uno, es decir, por defecto se hacen tantas iteraciones como el largo de la lista. El proceso termina cuando la temperatura es menor que la temperatura final $T_f \approx 0{,}22$, que es aquella en la que un empeoramiento de 1 se acepta solamente el 1\% de las veces. La Tabla~\ref{tab:parametros} resume los par\'ametros.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llp{6.2cm}}
+\toprule
+Par\'ametro & Por defecto & Efecto \\
+\midrule
+$P_0$ & 0,8 & Mayor $P_0$ da mayor $T_0$ y m\'as empeoramientos aceptados al inicio \\
+$\alpha$ & 0,95 & M\'as cercano a 1 enfr\'ia m\'as lento y hace m\'as iteraciones \\
+Factor de $L$ & 1 & Mayor factor, m\'as iteraciones por temperatura \\
+$T_f$ & $\approx 0{,}22$ (fijo) & Define cu\'ando termina la b\'usqueda \\
+Muestra para $T_0$ & 100 (fijo) & Cantidad de vecinos usados para estimar $\Delta_{med}$ \\
+\bottomrule
+\end{tabular}
+\caption{Par\'ametros del algoritmo.}
+\label{tab:parametros}
+\end{table}
+
+\paragraph{Intensificaci\'on y diversificaci\'on.} Al inicio la temperatura es alta y se aceptan empeoramientos. Esto causa una diversificaci\'on, haciendo que el algoritmo explore mucho. Al final la temperatura es baja y casi solo se aceptan las mejoras. Aqu\'i se produce intensificaci\'on. El movimiento B genera vecinos cercanos, ya que el empeoramiento t\'ipico es de aproximadamente uno, as\'i que explora sin alejarse demasiado. Aceptar empates permite recorrer zonas planas, ya que entre el 43\% y el 83\% de los vecinos empatan, y guardar la mejor soluci\'on protege lo ya encontrado.
+
+\begin{algorithm}[ht]
+\caption{\emph{Simulated annealing} con movimiento B}
+\label{alg:sa}
+\begin{algorithmic}[1]
+\Require instancia, semilla, $P_0$, $\alpha$, factor de $L$
+\Ensure mejor lista encontrada $s^*$ y su n\'umero de relocalizaciones $f(s^*)$
+\State $s \gets$ decodificar la lista vac\'ia \Comment{soluci\'on inicial min-max}
+\State $s^* \gets s$
+\State $T \gets T_0 = -\Delta_{med}/\ln P_0$ \Comment{$\Delta_{med}$ con 100 vecinos de $s$}
+\State $L \gets$ factor $\cdot\, |s|$, \quad $T_f \gets -1/\ln 0{,}01$
+\While{$T > T_f$}
+  \For{$i = 1, \ldots, L$}
+    \State $s' \gets$ cambiar un turno de $s$ al azar y decodificar
+    \State $\Delta \gets f(s') - f(s)$
+    \If{$\Delta \le 0$ \textbf{o} $u < e^{-\Delta/T}$, con $u$ aleatorio en $[0,1)$}
+      \State $s \gets s'$
+    \EndIf
+    \If{$f(s) < f(s^*)$}
+      \State $s^* \gets s$
+    \EndIf
+  \EndFor
+  \State $T \gets \alpha T$
+\EndWhile
+\State \Return $s^*$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimentos}\label{sec:experimentos}
+
+\paragraph{Objetivos.} Los experimentos se realizaron con cuatro objetivos. El primero surge de la pregunta de por qu\'e el movimiento A casi nunca mejora, ya que en las pruebas con distintas instancias no se obten\'ian mejoras en casi ninguna, y de si existe un efecto en cadena. Para esto se generaron todos los vecinos de la soluci\'on \emph{greedy} y se separaron en tramos para analizarlos. El segundo es determinar si el SA logra mejorar la soluci\'on \emph{greedy} y, en ese caso, con cu\'al movimiento. Para esto se compar\'o el SA usando el movimiento A frente al movimiento B propuesto. El tercero es medir cu\'anto cambian el resultado y el esfuerzo, es decir, las evaluaciones, al modificar cada par\'ametro. Para esto se tom\'o la configuraci\'on base de $P_0$, $\alpha$ y $L$ y se vari\'o uno a la vez. El \'ultimo es evaluar la calidad de los resultados frente a lo publicado, compar\'andolos con Caserta et al.~\cite{Caserta2012} y Zehendner et al.~\cite{Zehendner2015}.
+
+\paragraph{Instancias.} Se usaron las 12 instancias entregadas por el curso, que vienen del \emph{benchmark} de Caserta et al.~\cite{Caserta2012}. El nombre tiene el formato \texttt{data}$h$-$W$-$i$, donde $h$ es la altura inicial de cada \emph{stack}, $W$ el n\'umero de \emph{stacks} e $i$ el n\'umero de la instancia dentro de su familia. Cabe destacar que no se tiene la familia completa de ninguna, ya que en el \emph{benchmark} hay 40 instancias por familia y aqu\'i se tienen entre 1 y 3 de cada una, por lo tanto, los reportes se hacen en base a lo que se tiene. Las instancias van de 9 a 100 contenedores y de 3 a 10 \emph{stacks}, y la altura m\'axima es $H = h + 2$. Se usaron todas y su tama\~no aparece en la Tabla~\ref{tab:instancias}.
+
+\paragraph{Entorno.} Los experimentos se corrieron en un computador MacBook Air (Apple M4, 16 GB), pero para que las ejecuciones no variaran y todo fuera lo m\'as est\'andar posible, se us\'o un contenedor de Docker con Linux y g++ 13. Con la misma semilla, la biblioteca est\'andar de macOS genera otros n\'umeros aleatorios que la de Linux. As\'i se obtienen las mismas soluciones que en la plataforma de evaluaci\'on. Todo se reproduce con \texttt{make experimentos}.
+
+\paragraph{Indicadores.} Se usaron las relocalizaciones como indicador, obteniendo tres resultados, el mejor, el promedio y el peor. Adem\'as, se reportan el porcentaje de mejora del SA sobre el \emph{greedy} con cada movimiento, cu\'antas ejecuciones mejoran al \emph{greedy}, el n\'umero de evaluaciones y el tiempo.
+
+\paragraph{Semillas y t\'ermino.} Se usaron 10 semillas, de 1 a 10, por configuraci\'on. No hay un tiempo m\'aximo, ya que el SA termina por temperatura.
+
+\paragraph{Configuraciones.} La base es $P_0 = 0{,}8$, es decir, una probabilidad de 80\% de aceptar al inicio un empeoramiento t\'ipico, con $\alpha = 0{,}95$ y factor de $L = 1$. A partir de ella se var\'ia un par\'ametro a la vez: $P_0$ en 0,5 y 0,2, $\alpha$ en 0,90 y 0,99, y el factor de $L$ en 0,5 y 2. Cada configuraci\'on se corre con ambos movimientos, lo que da $7 \times 2 \times 12 \times 10 = 1{.}680$ ejecuciones.
+
+\paragraph{Vecindario.} Se generan todos los vecinos de la soluci\'on \emph{greedy}, es decir, cada turno cambiado a cada \emph{stack} alternativo, lo que da $|s| \cdot (W-1)$ vecinos, donde $|s|$ es el largo de la lista \emph{greedy}, con ambos movimientos. Luego se agrupan en 5 tramos seg\'un la posici\'on del turno cambiado, para ver si los cambios tempranos empeoran m\'as que los tard\'ios.
+
+\paragraph{Literatura.} Se compara con el \'optimo conocido de \texttt{data3-3-1}, que es 6~\cite{Caserta2012, Zehendner2015}, y con los promedios por familia de min-max y de la cota inferior que reportan Zehendner et al.~\cite{Zehendner2015}. Como aqu\'i se tienen pocas instancias de cada familia, esta comparaci\'on es solo referencial.
+
+\section{Resultados}\label{sec:resultados}
+
+\paragraph{Vecindario.} Con el movimiento A, cambiar un turno del primer tramo empeora en promedio 10,2 y uno del \'ultimo tramo 1,9 (Figura~\ref{fig:resultados}a). Este es el efecto en cadena descubierto, donde un cambio temprano desordena todo lo que viene despu\'es. Con B, el empeoramiento queda entre 0,15 y 0,47 en todos los tramos, por lo que es un movimiento mucho mejor que A. Con A, en 10 de las 12 instancias ning\'un vecino del \emph{greedy} mejora, y solo hay algunos en \texttt{data6-6-3} (8) y \texttt{data10-6-36} (4). Con B hay vecinos que mejoran en 9 de las 12 instancias. Por ejemplo, la soluci\'on \emph{greedy} de \texttt{data10-10-17} tiene 170 relocalizaciones y 10 \emph{stacks}, por lo que tiene $170 \cdot 9 = 1{.}530$ vecinos. De ellos, con B mejoran 80, mientras que con A no mejora ninguno, aunque en ambos casos se hacen exactamente los mismos cambios. La diferencia es que B rehace con min-max lo que viene despu\'es del turno cambiado.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figuras.pdf}
+\caption{(a)~Empeoramiento promedio de los vecinos de la soluci\'on \emph{greedy} seg\'un el tramo del turno cambiado, promedio de las 12 instancias. (b)~Mejora promedio del SA sobre el \emph{greedy} en cada configuraci\'on, con ambos movimientos. Las filas est\'an ordenadas por evaluaciones promedio con el movimiento B. Elaboraci\'on propia.}
+\label{fig:resultados}
+\end{figure}
+
+\paragraph{Movimientos A y B.} Con B, el SA mejora al \emph{greedy} con las 10 semillas en todas las instancias excepto \texttt{data3-3-1} y \texttt{data4-5-3}, entre un 3,5\% y un 26,2\% (Tabla~\ref{tab:instancias}). A solo mejora en tres instancias: \texttt{data6-6-3} (6 de 10 ejecuciones), \texttt{data10-6-9} (2 de 10) y \texttt{data10-6-36} (10 de 10). En \texttt{data3-3-1} y \texttt{data4-5-3}, el SA no mejora la soluci\'on \emph{greedy} ni con A ni con B, y \texttt{data3-3-1} ya est\'a en el \'optimo conocido, que es 6~\cite{Caserta2012, Zehendner2015}. Se observa tambi\'en el aporte de aceptar empates y empeoramientos: \texttt{data6-10-7} no tiene ning\'un vecino que mejore con B y, aun as\'i, el SA mejora en 10 de 10 ejecuciones, porque acepta empates y empeoramientos y as\'i sale del \'optimo local.
+
+\paragraph{Temperatura inicial.} Con A, la $T_0$ calibrada va de 4,5 a 107,6 seg\'un la instancia, porque los empeoramientos son muy grandes. En cambio, con B es de 4,48 en todas, porque el empeoramiento t\'ipico (la mediana obtenida) siempre es 1.
+
+\paragraph{Par\'ametros.} Con B, la mejora va de 8,6\% a 10,3\% seg\'un la configuraci\'on, y con A de 0,9\% a 2,8\% (Figura~\ref{fig:resultados}b). B gana en todas. Al variar los par\'ametros se observa que lo que m\'as influye en la mejora no es el par\'ametro en s\'i, sino la cantidad de evaluaciones que este genera. Al ordenar las configuraciones por evaluaciones, la mejora aumenta casi siempre, siendo $\alpha = 0{,}99$ la mejor, con un 10,3\%, pero hace cinco veces m\'as evaluaciones que la base. La excepci\'on es $P_0 = 0{,}5$, que mejora m\'as que la base (9,5\% frente a 9,2\%) con menos evaluaciones (2.968 frente a 4.728). Sin embargo, como se vari\'o un par\'ametro a la vez, esto es una tendencia observada y no una prueba. Las evaluaciones del gr\'afico son las de B. A hace m\'as y aun as\'i mejora menos: con la configuraci\'on base, 8.548 evaluaciones frente a 4.728, ya que al partir de una $T_0$ m\'as alta necesita m\'as pasos para enfriarse. Con B y la configuraci\'on base, todas las ejecuciones tardan menos de 1 segundo, y la m\'as lenta de todo el experimento, con A y $\alpha = 0{,}99$, tarda 5,6 segundos.
+
+\paragraph{Literatura.} En \texttt{data3-3-1} el SA llega a 6 relocalizaciones, que es el \'optimo conocido~\cite{Caserta2012, Zehendner2015}. En \texttt{data4-5-3}, el min-max de este trabajo obtiene 13, mientras que Caserta et al. reportan 14 como \'optimo para esa instancia~\cite{Caserta2012}. Esto calza con que Zehendner et al. encontraron un error en una restricci\'on del modelo de Caserta et al. y, con el modelo corregido, no lograron resolver esa instancia~\cite{Zehendner2015}. Por familia, el SA queda bajo el promedio del min-max de Zehendner et al. en 5 de las 9 familias, pero siempre sobre la cota inferior, y la diferencia con esta cota crece en las familias m\'as grandes, como 10--6 y 10--10 (Tabla~\ref{tab:literatura}). Esto no significa que el SA supere a la literatura, ya que aqu\'i se tienen entre 1 y 3 instancias por familia y no las 40. Por ejemplo, \texttt{data3-3-1} tiene \'optimo 6, mientras que el promedio del min-max en su familia es 5,1, lo que muestra que las instancias usadas pueden ser m\'as dif\'iciles o m\'as f\'aciles que el promedio.
+
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & & & & Mov. A & \multicolumn{5}{c}{Movimiento B} \\
+\cmidrule(lr){5-5} \cmidrule(lr){6-10}
+Instancia & $N$ & $W$ & Greedy & Prom. (mej.) & Mejor & Prom. & Peor & Mejora & ms \\
+\midrule
+data3-3-1 & 9 & 3 & 6 & 6,0 (0) & 6 & 6,0 & 6 & 0,0\% & 1 \\
+data4-5-3 & 20 & 5 & 13 & 13,0 (0) & 13 & 13,0 & 13 & 0,0\% & 4 \\
+data5-6-9 & 30 & 6 & 27 & 27,0 (0) & 25 & 25,0 & 25 & 7,4\% & 16 \\
+data6-6-3 & 36 & 6 & 40 & 38,6 (6) & 34 & 34,4 & 35 & 14,0\% & 32 \\
+data5-9-25 & 45 & 9 & 37 & 37,0 (0) & 35 & 35,7 & 36 & 3,5\% & 42 \\
+data5-10-33 & 50 & 10 & 37 & 37,0 (0) & 35 & 35,0 & 35 & 5,4\% & 56 \\
+data6-10-7 & 60 & 10 & 56 & 56,0 (0) & 54 & 54,0 & 54 & 3,6\% & 98 \\
+data10-6-9 & 60 & 6 & 112 & 111,5 (2) & 96 & 98,8 & 101 & 11,8\% & 197 \\
+data10-6-36 & 60 & 6 & 128 & 112,6 (10) & 91 & 94,5 & 97 & 26,2\% & 219 \\
+data10-10-8 & 100 & 10 & 144 & 144,0 (0) & 122 & 124,3 & 127 & 13,7\% & 557 \\
+data10-10-17 & 100 & 10 & 170 & 170,0 (0) & 150 & 152,3 & 155 & 10,4\% & 670 \\
+data10-10-25 & 100 & 10 & 149 & 149,0 (0) & 124 & 126,6 & 129 & 15,0\% & 547 \\
+\bottomrule
+\end{tabular}
+\caption{Relocalizaciones por instancia con la configuraci\'on base y 10 semillas. Para el movimiento A se indica entre par\'entesis cu\'antas de las 10 ejecuciones mejoran al \emph{greedy}. La mejora es la del promedio de B sobre el \emph{greedy} y ms es el tiempo promedio por ejecuci\'on.}
+\label{tab:instancias}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Este trabajo} & \multicolumn{2}{c}{Zehendner et al.} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+Familia & Instancias & Min-max & SA (B) & Min-max & Cota inferior \\
+\midrule
+3--3 & 1 & 6,0 & 6,0 & 5,1 & 4,7 \\
+4--5 & 1 & 13,0 & 13,0 & 13,6 & 12,2 \\
+5--6 & 1 & 27,0 & 25,0 & 24,3 & 20,1 \\
+6--6 & 1 & 40,0 & 34,4 & 35,9 & 27,0 \\
+5--9 & 1 & 37,0 & 35,7 & 32,4 & 28,5 \\
+5--10 & 1 & 37,0 & 35,0 & 35,5 & 31,4 \\
+6--10 & 1 & 56,0 & 54,0 & 49,9 & 41,5 \\
+10--6 & 2 & 120,0 & 96,7 & 101,3 & 56,6 \\
+10--10 & 3 & 154,3 & 134,4 & 139,3 & 84,1 \\
+\bottomrule
+\end{tabular}
+\caption{Relocalizaciones promedio por familia. Las columnas de Zehendner et al. son el promedio de las 40 instancias de cada familia. Elaboraci\'on propia a partir de~\cite{Zehendner2015}.}
+\label{tab:literatura}
+\end{table}
+
 \section{Conclusiones}\label{sec:conclusiones}
-No todas las t\'ecnicas revisadas resuelven exactamente el mismo problema. La mayor\'ia trabaja con la versi\'on restringida, algunas otras abordan tambi\'en la no restringida, como el IDA* de Zhu et al. o la colonia de hormigas de Jovanovic et al. Los conjuntos de instancias tambi\'en cambian entre trabajos (bah\'ias aleatorias, generadas por cada autor o llenas al m\'aximo), por lo que los resultados de distintos \emph{papers} no siempre se pueden comparar directamente.
+El CRP es un problema NP-duro y relevante para la eficiencia de los puertos, con variantes restringida y no restringida, y los trabajos revisados usan distintas variantes e instancias, por lo que sus resultados no siempre son comparables. Casi todos se apoyan en no dejar un contenedor encima de otro que deba salir antes. Los m\'etodos exactos garantizan el \'optimo solo en bah\'ias peque\~nas, las heur\'isticas responden en segundos pero toman decisiones locales, y las metaheur\'isticas quedan en el medio, con \emph{beam search} y los algoritmos gen\'eticos como las m\'as prometedoras.
 
-Lo que tienen en com\'un es que todas buscan minimizar las relocalizaciones y casi todas se apoyan en la misma idea de no dejar un contenedor encima de otro que deba salir antes. Esto aparece en la regla \emph{min-max}, en la heur\'istica \emph{chain} y en las cotas inferiores de los m\'etodos exactos. Por otro lado, la diferencia est\'a en el equilibrio entre calidad y tiempo, los m\'etodos exactos garantizan el \'optimo pero solo sirven en bah\'ias peque\~nas porque el tiempo y la memoria crecen demasiado. Las heur\'isticas responden en segundos pero toman decisiones locales que no se corrigen despu\'es. Las metaheur\'isticas quedan en el medio aunque no garantizan el \'optimo.
+El principal resultado de este trabajo es que, con la representaci\'on por turno, la calidad del \emph{Simulated Annealing} depende m\'as del movimiento que de sus par\'ametros. Con el movimiento A, en 10 de las 12 instancias ning\'un vecino de la soluci\'on \emph{greedy} es mejor, ya que cambiar un turno temprano cambia qu\'e contenedor representa cada turno siguiente. Con el movimiento B este efecto desaparece y la mejora promedio sobre \emph{min-max} pasa de entre 0,9\% y 2,8\% a entre 8,6\% y 10,3\%, seg\'un la configuraci\'on. Al comienzo se supuso que el problema estaba en la temperatura inicial, pero los experimentos mostraron que el cuello de botella era el movimiento. Por lo tanto, la representaci\'on y el movimiento deben dise\~narse juntos.
 
-Por los resultados revisados, \emph{beam search} y los algoritmos gen\'eticos son hoy las t\'ecnicas m\'as prometedoras para bah\'ias de tama\~no real, y los m\'etodos h\'ibridos con \emph{machine learning} aparecen como la tendencia m\'as reciente.
+Respecto al SA, aceptar empates y empeoramientos resulta necesario, ya que permite mejorar incluso cuando ning\'un vecino de la soluci\'on inicial es mejor, como en data6-10-7. La calibraci\'on de $T_0$ se adapta a la escala de cada instancia con el movimiento A, mientras que con B entrega el mismo valor en todas. En cuanto a los par\'ametros, m\'as evaluaciones entregan algo m\'as de mejora a un costo de tiempo mucho mayor, salvo $P_0 = 0{,}5$, que mejora m\'as que la base con menos evaluaciones, por lo que es candidata a configuraci\'on por defecto.
 
-Como idea para un trabajo futuro se propone aplicar \emph{hill climbing} al problema, donde un movimiento consiste en cambiar el \emph{stack} destino de una relocalizaci\'on y volver a simular el resto. Como esta t\'ecnica puede quedar atrapada en un \'optimo local, se propone usar reinicios, partiendo tanto desde soluciones generadas por heur\'isticas como \emph{min-max} o \emph{chain} como desde soluciones aleatorias, y comparar cu\'al de los dos enfoques entrega mejores resultados. Para evaluar estas ideas de forma justa se usar\'ia el conjunto de instancias de Wu y Ting.
+Este trabajo tiene algunas limitaciones. Se usaron 12 instancias de 9 familias, entre una y tres por familia, de las 40 que tiene cada una en el \emph{benchmark}, y los par\'ametros se variaron de a uno, por lo que no se observan interacciones entre ellos. Adem\'as, para la mayor\'ia de las instancias no se conoce el \'optimo, por lo que no se puede medir qu\'e tan lejos de \'el queda el SA.
+
+Como trabajo futuro, para evaluar mejor el algoritmo se propone calcular la cota inferior de Zhu et al.~\cite{Zhu2012} para medir la distancia al \'optimo, ejecutar las 40 instancias de cada familia para comparar en igualdad de condiciones con Zehendner et al.~\cite{Zehendner2015}, y ajustar los par\'ametros con una herramienta de configuraci\'on autom\'atica como irace en vez de variarlos de a uno. Para mejorarlo, se propone probar una representaci\'on por contenedor, donde cada contenedor tenga su propia lista de destinos, lo que podr\'ia evitar el efecto en cadena sin necesidad de reconstruir, y usar la heur\'istica \emph{chain}~\cite{Jovanovic2014} tanto para la soluci\'on inicial como para la reconstrucci\'on del movimiento B.
 
 \section{Uso LLMs}
 \begin{itemize}
 \item \textbf{Herramienta utilizada:} Claude Opus 5.5, plan pagado.
-\item \textbf{Prop\'osito de uso:} explicar dudas sobre los art\'iculos y extraer sus datos en fichas con citas y p\'aginas para que el autor releyera y recordara ideas clave, responder preguntas acerca de los \emph{papers}, recomendar referencias adicionales que el autor revis\'o y seleccion\'o, generar borradores de algunas secciones que luego el autor reescribi\'o, escribir en \LaTeX{} el modelo matem\'atico, la figura y la tabla, corregir ortograf\'ia y sugerir conectores. Adem\'as, ense\~n\'o al autor a escribir en tercera persona impersonal y convenciones de citaci\'on como el uso de ``et al.'', lo correg\'ia en caso de no hacerlo y ayud\'o usando el m\'etodo Feynman a aterrizar ideas.
-\item \textbf{Prompts relevantes:} ``entr\'egame la ficha de la secci\'on X'', ``expl\'icame esta restricci\'on con un ejemplo'', ``pasa este texto a \LaTeX{} sin modificar nada'', ``explica bien la diferencia entre heur\'isticas y metaheur\'isticas''.
-\item \textbf{Nivel de edici\'on:} las secciones de contexto, historia, m\'etodos exactos y gran parte de la definici\'on del problema fueron redactadas por el autor. Los borradores generados por la herramienta fueron revisados y reescritos o editados por el autor. Las f\'ormulas del modelo, la figura y la tabla se mantuvieron tras ser revisadas por el autor. El valor principal fue explicar ideas y corregir redacciones.
-\item \textbf{Validaci\'on:} cada dato y cita se contrast\'o con los art\'iculos originales (con n\'umero de p\'agina) y el modelo matem\'atico con la presentaci\'on del ayudante y con Zehendner et al.~\cite{Zehendner2015}.
+\item \textbf{Prop\'osito de uso:} explicar dudas sobre los art\'iculos y extraer sus datos en fichas con citas y p\'aginas, recomendar referencias adicionales que el autor revis\'o y seleccion\'o, generar borradores de algunas secciones, escribir en \LaTeX{} f\'ormulas, figuras, tablas y pseudoc\'odigo, y corregir ortograf\'ia y redacci\'on en tercera persona impersonal. En la segunda entrega, adem\'as, explicar conceptos de \emph{Simulated Annealing}, proponer opciones de dise\~no que el autor eligi\'o, escribir a pedido del autor los \emph{scripts} de experimentos y gr\'aficos, que el autor revis\'o, y pasar a \LaTeX{} el texto dictado por el autor.
+\item \textbf{Prompts relevantes:} ``entr\'egame la ficha de la secci\'on X'', ``expl\'icame esta restricci\'on con un ejemplo'', ``pasa este texto a \LaTeX{} sin modificar nada'', ``expl\'icame por qu\'e el SA mejora si no hay vecinos mejores'', ``hazla t\'u y yo la reviso''.
+\item \textbf{Nivel de edici\'on:} en la primera entrega, las secciones de contexto, historia, m\'etodos exactos y gran parte de la definici\'on del problema fueron redactadas por el autor, y los borradores de la herramienta fueron reescritos o editados por \'el. En la segunda entrega, Representaci\'on, Descripci\'on del algoritmo, Experimentos y Resultados fueron dictados en su mayor parte por el autor, con agregados de la herramienta aprobados por \'el. Las Conclusiones, el Resumen y la Introducci\'on partieron de borradores de la herramienta que el autor revis\'o y corrigi\'o.
+\item \textbf{Validaci\'on:} cada dato y cita se contrast\'o con los art\'iculos originales (con n\'umero de p\'agina), el modelo matem\'atico con Zehendner et al.~\cite{Zehendner2015}, y cada cifra de los resultados con los archivos generados por \texttt{make experimentos}.
 \end{itemize}
 
 \bibliographystyle{plain}

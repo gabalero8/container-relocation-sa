@@ -82,7 +82,7 @@ int simulatedAnnealing(const Patio& p, const Parametros& par, vector<int>& mejor
             int delta = costo - costoActual;
             // si mejora o queda igual se acepta, si empeora se acepta con prob e^(-delta/T)
             if (delta <= 0 || azar(gen) < exp(-delta / T)) {
-                actual = reparada;  // se guarda la lista reparada (decision 2)
+                actual = reparada;  // se guarda la lista reparada
                 costoActual = costo;
                 if (costoActual < mejorCosto) {
                     mejorCosto = costoActual;

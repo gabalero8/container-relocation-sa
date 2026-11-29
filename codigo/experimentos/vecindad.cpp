@@ -1,7 +1,7 @@
 // Programa de medicion (no es parte del SA): toma la solucion greedy de una
 // instancia, genera TODOS sus vecinos (cada turno k con cada pila distinta a la
 // actual) con los dos movimientos y mide cuanto cambia el costo (delta).
-// Sirve para ver como es el vecindario de cada movimiento (experimentos E1 y E3).
+// Sirve para ver como es el vecindario de cada movimiento.
 //
 // Uso: ./experimentos/vecindad <instancia.dat> tramos|empeoran
 //   tramos:   por cada quinto de la lista (segun la posicion k cambiada) cuantos
