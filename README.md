@@ -59,7 +59,7 @@ En total se hicieron 1.680 ejecuciones: 7 configuraciones (la base y variando un
 - α = 0,99 logra la mayor mejora (10,3 %), pero con unas 5 veces más evaluaciones que la base.
 - En data3-3-1 el SA llega al óptimo conocido (6).
 
-El detalle está en el [informe](informe/main.pdf).
+El detalle se encuentra en el [informe](informe/main.pdf).
 
 ### Cómo usarlo
 
@@ -75,7 +75,7 @@ make experimentos                        # todos los experimentos (CSV)
 make clean
 ```
 
-El detalle de las flags y del formato de salida está en [`codigo/README.md`](codigo/README.md).
+El detalle de las flags y del formato de salida se encuentra en [`codigo/README.md`](codigo/README.md).
 
 ### Estructura
 
@@ -160,7 +160,7 @@ With B and the base configuration, each run takes under 1 second.
 - α = 0.99 gives the largest improvement (10.3%), but with about 5 times the evaluations of the base configuration.
 - On data3-3-1 SA reaches the known optimum (6).
 
-Details are in the [report](informe/main.pdf) (in Spanish).
+Details can be found in the [report](informe/main.pdf) (in Spanish).
 
 ### Usage
 
@@ -176,7 +176,7 @@ make experimentos                        # all experiments (CSV)
 make clean
 ```
 
-Flags and output format are described (in Spanish) in [`codigo/README.md`](codigo/README.md).
+Details on flags and output format can be found (in Spanish) in [`codigo/README.md`](codigo/README.md).
 
 ### Structure
 
