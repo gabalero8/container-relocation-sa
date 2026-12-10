@@ -70,8 +70,9 @@ Corre el SA con 7 configuraciones (la base y variando un parámetro a la vez: P0
 | `vecindad_tramos.csv` | vecinos de la solución greedy que mejoran, empatan o empeoran, según la posición del turno cambiado |
 | `vecindad_empeoran.csv` | de los vecinos que empeoran, cuántos lo hacen en +1, +2, ... |
 | `figuras.pdf` | figura del informe (vecindario por tramo y mejora por configuración) |
+| `figuras.png` | la misma figura en PNG, para el README principal |
 
-La figura se genera aparte (no está dentro de `make experimentos` porque requiere matplotlib):
+Las figuras se generan aparte (no están dentro de `make experimentos` porque requiere matplotlib):
 
 ```
 python3 -m pip install matplotlib    # una sola vez

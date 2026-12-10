@@ -24,32 +24,46 @@ En un patio de contenedores los bloques están apilados y solo se puede sacar el
 
 ### Hallazgo principal
 
-La primera versión del movimiento (cambiar un turno y **mantener** el resto de la secuencia) casi nunca mejoraba la solución greedy: en 10 de las 12 instancias **ningún** vecino de la solución inicial era mejor. Cambiar un turno temprano desordena todos los siguientes (**efecto en cadena**). Con el movimiento que rehace lo posterior, el SA mejora a min-max en todas las instancias no triviales.
+La primera versión del movimiento (**A**: cambiar un turno y **mantener** el resto de la secuencia) casi nunca mejoraba la solución greedy: en 10 de las 12 instancias **ningún** vecino de la solución inicial era mejor. Al cambiar un turno temprano, los turnos siguientes pueden pasar a mover otros contenedores (**efecto en cadena**). Con el movimiento **B**, que rehace lo posterior con min-max, el SA mejora a min-max en 10 de las 12 instancias, con las 10 semillas.
+
+![Vecindario y configuraciones](codigo/experimentos/resultados/figuras.png)
+
+*(a) Cuánto empeora en promedio un vecino de la solución greedy según el tramo de la secuencia donde se hace el cambio (promedio de las 12 instancias). (b) Mejora promedio del SA sobre min-max con cada configuración de parámetros, ordenadas por evaluaciones promedio con B.*
 
 ### Resultados
 
-12 instancias del benchmark de Caserta et al. (2012), 10 semillas cada una, en Linux (g++ 13):
+12 instancias del benchmark de Caserta et al. (2012), 10 semillas cada una, con la configuración base (P0 = 0,8, α = 0,95, factor de L = 1), en Linux (g++ 13). Las columnas del SA son el promedio de las 10 semillas:
 
-| Instancia | Bloques | Min-max | SA (promedio) | Mejora |
-|---|---|---|---|---|
-| data3-3-1 | 9 | 6 | 6,0 | 0 % (óptimo conocido) |
-| data4-5-3 | 20 | 13 | 13,0 | 0 % |
-| data5-6-9 | 30 | 27 | 25,0 | 7,4 % |
-| data6-6-3 | 36 | 40 | 34,4 | 14,0 % |
-| data5-9-25 | 45 | 37 | 35,7 | 3,5 % |
-| data5-10-33 | 50 | 37 | 35,0 | 5,4 % |
-| data6-10-7 | 60 | 56 | 54,0 | 3,6 % |
-| data10-6-9 | 60 | 112 | 98,8 | 11,8 % |
-| data10-6-36 | 60 | 128 | 94,5 | 26,2 % |
-| data10-10-8 | 100 | 144 | 124,3 | 13,7 % |
-| data10-10-17 | 100 | 170 | 152,3 | 10,4 % |
-| data10-10-25 | 100 | 149 | 126,6 | 15,0 % |
+| Instancia | Bloques | Min-max | SA con A | SA con B | Mejora con B |
+|---|---|---|---|---|---|
+| data3-3-1 | 9 | 6 | 6,0 | 6,0 | 0 % (óptimo conocido) |
+| data4-5-3 | 20 | 13 | 13,0 | 13,0 | 0 % |
+| data5-6-9 | 30 | 27 | 27,0 | 25,0 | 7,4 % |
+| data6-6-3 | 36 | 40 | 38,6 | 34,4 | 14,0 % |
+| data5-9-25 | 45 | 37 | 37,0 | 35,7 | 3,5 % |
+| data5-10-33 | 50 | 37 | 37,0 | 35,0 | 5,4 % |
+| data6-10-7 | 60 | 56 | 56,0 | 54,0 | 3,6 % |
+| data10-6-9 | 60 | 112 | 111,5 | 98,8 | 11,8 % |
+| data10-6-36 | 60 | 128 | 112,6 | 94,5 | 26,2 % |
+| data10-10-8 | 100 | 144 | 144,0 | 124,3 | 13,7 % |
+| data10-10-17 | 100 | 170 | 170,0 | 152,3 | 10,4 % |
+| data10-10-25 | 100 | 149 | 149,0 | 126,6 | 15,0 % |
 
-Cada corrida tarda menos de 1 segundo.
+Con B y la configuración base, cada corrida tarda menos de 1 segundo.
+
+### Experimentos
+
+En total se hicieron 1.680 ejecuciones: 7 configuraciones (la base y variando un parámetro a la vez) × 2 movimientos × 12 instancias × 10 semillas.
+
+- Según la configuración, B mejora a min-max entre un 8,6 % y un 10,3 % en promedio, y A entre un 0,9 % y un 2,8 %.
+- α = 0,99 logra la mayor mejora (10,3 %), pero con unas 5 veces más evaluaciones que la base.
+- En data3-3-1 el SA llega al óptimo conocido (6).
+
+El detalle está en el [informe](informe/main.pdf).
 
 ### Cómo usarlo
 
-Requiere Linux con `g++` (C++17) y `make`.
+Requiere `g++` (C++17) y `make`. Los resultados se obtuvieron en Linux con g++ 13. En macOS también compila, pero con la misma semilla se obtienen otros resultados, porque su biblioteca estándar genera otros números aleatorios.
 
 ```
 cd codigo
@@ -74,6 +88,7 @@ codigo/
   salidas/            soluciones con la configuración por defecto
   experimentos/       script de experimentos, medición del vecindario y resultados (CSV)
 informe/              informe en LaTeX y PDF
+LICENSE               licencia MIT
 ```
 
 ### Referencias principales
@@ -81,6 +96,10 @@ informe/              informe en LaTeX y PDF
 - Caserta, M., Schwarze, S., & Voß, S. (2012). A mathematical formulation and complexity considerations for the blocks relocation problem. *European Journal of Operational Research*, 219(1), 96–104.
 - Zehendner, E., Caserta, M., Feillet, D., Schwarze, S., & Voß, S. (2015). An improved mathematical formulation for the blocks relocation problem. *European Journal of Operational Research*, 245(2), 415–422.
 - Gulić, M., Maglić, L., Krljan, T., & Maglić, L. (2022). Solving the Container Relocation Problem by Using a Metaheuristic Genetic Algorithm. *Applied Sciences*, 12(15), 7397.
+
+### Licencia
+
+El código está bajo la licencia [MIT](LICENSE). Las instancias de `codigo/instancias/` son del *benchmark* de Caserta et al. (2012) y no están cubiertas por esta licencia.
 
 **Autor:** Gabriel Lira
 
@@ -106,32 +125,46 @@ Containers in a yard are stacked, and only the top one of each stack can be take
 
 ### Main finding
 
-The first version of the move (change one position and **keep** the rest of the sequence) almost never improved the greedy solution: in 10 of the 12 instances **none** of the initial solution's neighbors was better. Changing an early position scrambles all the following ones (**cascade effect**). With the move that rebuilds the rest, SA improves on min-max in every non-trivial instance.
+The first version of the move (**A**: change one position and **keep** the rest of the sequence) almost never improved the greedy solution: in 10 of the 12 instances **none** of the initial solution's neighbors was better. After an early change, the following positions may end up moving different containers (**cascade effect**). With move **B**, which rebuilds the rest with min-max, SA improves on min-max in 10 of the 12 instances, with all 10 seeds.
+
+![Neighborhood and configurations](codigo/experimentos/resultados/figuras.png)
+
+*(a) Average worsening of a neighbor of the greedy solution, by the segment of the sequence where the change is made (average over the 12 instances). (b) Average improvement of SA over min-max for each parameter configuration, sorted by average evaluations with B. Labels are in Spanish: "Tramo del turno cambiado" = segment of the changed position, "ev." = evaluations.*
 
 ### Results
 
-12 instances from the Caserta et al. (2012) benchmark, 10 seeds each, on Linux (g++ 13):
+12 instances from the Caserta et al. (2012) benchmark, 10 seeds each, with the base configuration (P0 = 0.8, α = 0.95, L factor = 1), on Linux (g++ 13). The SA columns are the mean over the 10 seeds:
 
-| Instance | Blocks | Min-max | SA (mean) | Improvement |
-|---|---|---|---|---|
-| data3-3-1 | 9 | 6 | 6.0 | 0% (known optimum) |
-| data4-5-3 | 20 | 13 | 13.0 | 0% |
-| data5-6-9 | 30 | 27 | 25.0 | 7.4% |
-| data6-6-3 | 36 | 40 | 34.4 | 14.0% |
-| data5-9-25 | 45 | 37 | 35.7 | 3.5% |
-| data5-10-33 | 50 | 37 | 35.0 | 5.4% |
-| data6-10-7 | 60 | 56 | 54.0 | 3.6% |
-| data10-6-9 | 60 | 112 | 98.8 | 11.8% |
-| data10-6-36 | 60 | 128 | 94.5 | 26.2% |
-| data10-10-8 | 100 | 144 | 124.3 | 13.7% |
-| data10-10-17 | 100 | 170 | 152.3 | 10.4% |
-| data10-10-25 | 100 | 149 | 126.6 | 15.0% |
+| Instance | Blocks | Min-max | SA with A | SA with B | Improvement with B |
+|---|---|---|---|---|---|
+| data3-3-1 | 9 | 6 | 6.0 | 6.0 | 0% (known optimum) |
+| data4-5-3 | 20 | 13 | 13.0 | 13.0 | 0% |
+| data5-6-9 | 30 | 27 | 27.0 | 25.0 | 7.4% |
+| data6-6-3 | 36 | 40 | 38.6 | 34.4 | 14.0% |
+| data5-9-25 | 45 | 37 | 37.0 | 35.7 | 3.5% |
+| data5-10-33 | 50 | 37 | 37.0 | 35.0 | 5.4% |
+| data6-10-7 | 60 | 56 | 56.0 | 54.0 | 3.6% |
+| data10-6-9 | 60 | 112 | 111.5 | 98.8 | 11.8% |
+| data10-6-36 | 60 | 128 | 112.6 | 94.5 | 26.2% |
+| data10-10-8 | 100 | 144 | 144.0 | 124.3 | 13.7% |
+| data10-10-17 | 100 | 170 | 170.0 | 152.3 | 10.4% |
+| data10-10-25 | 100 | 149 | 149.0 | 126.6 | 15.0% |
 
-Each run takes under 1 second.
+With B and the base configuration, each run takes under 1 second.
+
+### Experiments
+
+1,680 runs in total: 7 configurations (the base one and varying one parameter at a time) × 2 moves × 12 instances × 10 seeds.
+
+- Depending on the configuration, B improves on min-max by 8.6% to 10.3% on average, and A by 0.9% to 2.8%.
+- α = 0.99 gives the largest improvement (10.3%), but with about 5 times the evaluations of the base configuration.
+- On data3-3-1 SA reaches the known optimum (6).
+
+Details are in the [report](informe/main.pdf) (in Spanish).
 
 ### Usage
 
-Requires Linux with `g++` (C++17) and `make`.
+Requires `g++` (C++17) and `make`. The results were obtained on Linux with g++ 13. The code also compiles on macOS, but the same seed gives different results there, because its standard library generates different random numbers.
 
 ```
 cd codigo
@@ -156,6 +189,7 @@ codigo/
   salidas/            solutions with the default configuration
   experimentos/       experiment script, neighborhood measurement and results (CSV)
 informe/              report in LaTeX and PDF (Spanish)
+LICENSE               MIT license
 ```
 
 ### Main references
@@ -163,5 +197,9 @@ informe/              report in LaTeX and PDF (Spanish)
 - Caserta, M., Schwarze, S., & Voß, S. (2012). A mathematical formulation and complexity considerations for the blocks relocation problem. *European Journal of Operational Research*, 219(1), 96–104.
 - Zehendner, E., Caserta, M., Feillet, D., Schwarze, S., & Voß, S. (2015). An improved mathematical formulation for the blocks relocation problem. *European Journal of Operational Research*, 245(2), 415–422.
 - Gulić, M., Maglić, L., Krljan, T., & Maglić, L. (2022). Solving the Container Relocation Problem by Using a Metaheuristic Genetic Algorithm. *Applied Sciences*, 12(15), 7397.
+
+### License
+
+The code is released under the [MIT](LICENSE) license. The instances in `codigo/instancias/` come from the Caserta et al. (2012) benchmark and are not covered by this license.
 
 **Author:** Gabriel Lira

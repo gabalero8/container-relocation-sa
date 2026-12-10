@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/README.md
+!/LICENSE
 
 # Codigo
 !/codigo/
@@ -16,11 +17,6 @@ codigo/experimentos/vecindad
 !/informe/Referencias.bib
 !/informe/Makefile
 !/informe/main.pdf
-
-# Notas y contexto Claude
-claude_notas/
-CLAUDE.md
-.claude/
 
 # Basura del sistema
 .DS_Store

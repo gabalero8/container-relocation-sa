@@ -1,7 +1,7 @@
 # Genera las figuras del informe a partir de los CSV de experimentos/resultados/.
 # Se puede correr desde cualquier carpeta (despues de make experimentos), por ejemplo desde codigo/:
 #   python3 experimentos/graficos.py
-# Requiere matplotlib. Deja figuras.pdf en experimentos/resultados/.
+# Requiere matplotlib. Deja figuras.pdf (informe) y figuras.png (README) en experimentos/resultados/.
 #
 # (a) empeoramiento promedio de los vecinos del greedy por tramo, original vs B
 # (b) % de mejora de cada configuracion con ambos movimientos, ordenadas por evaluaciones con B
@@ -84,4 +84,5 @@ ax2.set_title("(b) Configuraciones de par\u00e1metros", fontsize=8)
 
 fig.tight_layout(w_pad=2.5)
 fig.savefig(R + "figuras.pdf")
-print("Figura generada en " + R + "figuras.pdf")
+fig.savefig(R + "figuras.png", dpi=200)
+print("Figuras generadas en " + R + " (figuras.pdf y figuras.png)")
